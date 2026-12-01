@@ -87,7 +87,11 @@ td.xcell { position: relative; }
 .fgc-kpi { display: flex; gap: 12px; padding: 8px 16px 14px; flex-wrap: wrap; } .fgc-kpi div { background: var(--beige); border-radius: 6px; padding: 10px 16px; min-width: 200px; }
 .fgc-kpi span { display: block; font-size: 12px; color: var(--gray); } .fgc-kpi b { font-size: 22px; } .neg { color: #b4372f !important; }
 .fgc-t tr.fgc-row { cursor: pointer; } .fgc-t tr.fgc-row:hover td { background: #efe9dc; } .fgc-t tr.ex td:first-child { box-shadow: inset 3px 0 0 #b4372f; }
-.fgc-t small { color: var(--gray); font-weight: 400; } .fgc-det > td { background: #faf8f3; padding: 12px 16px !important; }
+.fgc-t small { color: var(--gray); font-weight: 400; } .fgc-t tr.st-at td { background: #fbf6dc; } .fgc-t tr.st-ex td { background: #fbeceb; } .fgc-t tr.st-at:hover td, .fgc-t tr.st-ex:hover td { filter: brightness(.97); }
+.fgc-st { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .02em; border: 1px solid; white-space: nowrap; }
+.fgc-st.ok { color: #1f8a4c; border-color: #1f8a4c; background: #fff; } .fgc-st.at { color: #b07a00; border-color: #d9a400; background: #fff; } .fgc-st.ex { color: #b4372f; border-color: #b4372f; background: #fff; }
+.fgc-pct { display: inline-block; width: 46px; height: 5px; border-radius: 3px; background: #e6e0d2; vertical-align: middle; margin-left: 6px; overflow: hidden; } .fgc-pct i { display: block; height: 100%; }
+.fgc-alertas { margin: 0 16px 12px; padding: 10px 14px; border-radius: 8px; background: #fbf6dc; border: 1px solid #ecd98a; font-size: 13px; } .fgc-alertas.ex { background: #fbeceb; border-color: #e5b4b0; } .fgc-alertas ul { margin: 4px 0 0 18px; padding: 0; } .fgc-det > td { background: #faf8f3; padding: 12px 16px !important; }
 .fgc-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; } .fgc-cols h4 { margin: 4px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--navy); }
 .tbl.mini { font-size: 12.5px; margin-bottom: 10px; } .fgc-nota { padding: 10px 16px 16px; line-height: 1.45; }
 .fgc-pz { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 12px 16px 0; } .fgc-pz span { font-weight: 600; margin-right: 4px; } .fgc-pz small { color: var(--gray); margin-left: 6px; }
@@ -933,7 +937,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     const g = {};
     fgc.pos.forEach(p => { (g[p.key] = g[p.key] || { key: p.key, nomes: new Set(), ps: [] }).ps.push(p); g[p.key].nomes.add(p.emissor); });
     return Object.values(g).map(x => {
-      const hoje = x.ps.reduce((s, p) => s + p.pos, 0);
+      const hoje = x.ps.reduce((s, p) => s + p.pos, 0), aplicado = x.ps.reduce((s, p) => s + p.aplicado, 0);
       const datas = [...new Set(x.ps.map(p => +p.venc))].sort((a, b) => a - b).map(d => new Date(d));
       let pico = { v: hoje, d: HOJE }; datas.forEach(d => { const v = expo(x.ps, anos(d)); if (v > pico.v) pico = { v, d }; });
       const libera = datas.map(d => ({ d, v: x.ps.filter(p => +p.venc === +d).reduce((s, p) => s + p.pos * fator(p.ix, p.n, anos(p.venc)), 0) }));
@@ -941,8 +945,24 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       const ofertas = R.filter(r => r.c === 'EB' && FGC_TIPOS.test(r.a) && fgcKey(emBase(r)) === x.key)
         .map(r => ({ r, T: anos(new Date(+r.vd.slice(0, 4), +r.vd.slice(4, 6) - 1, +r.vd.slice(6, 8))) }))
         .map(o => ({ ...o, max: maxNova(x.ps, o.r.i, rnum(o.r), o.T) })).sort((a, b) => a.T - b.T || gnum(b.r) - gnum(a.r));
-      return { ...x, hoje, livreHoje: Math.max(0, FGC_LIM - hoje), pico, libera, horiz, ofertas, excede: pico.v > FGC_LIM };
+      return { ...x, hoje, aplicado, livreHoje: Math.max(0, FGC_LIM - hoje), pico, libera, horiz, ofertas, excede: pico.v > FGC_LIM };
     }).sort((a, b) => b.hoje - a.hoje);
+  }
+  // status do conglomerado: acima do limite hoje, passa do limite no futuro, atenção (>= 80%) ou ok
+  function fgcStatus(g) {
+    if (g.hoje >= FGC_LIM) return { c: 'ex', l: 'ACIMA DO LIMITE', t: 'Posição atual já passa de R$ 250 mil: o excedente não tem cobertura do FGC' };
+    if (g.excede) return { c: 'ex', l: 'PASSA EM ' + mmaa(g.pico.d), t: 'Com o rendimento, o total projetado chega a ' + money(g.pico.v) + ' em ' + mmaa(g.pico.d) };
+    if (g.hoje >= FGC_LIM * 0.8) return { c: 'at', l: 'ATENÇÃO', t: 'Já usa 80% ou mais do limite do FGC' };
+    return { c: 'ok', l: 'OK', t: 'Dentro do limite' };
+  }
+  function fgcAlertas(G) {
+    const ex = G.filter(g => g.hoje >= FGC_LIM), fut = G.filter(g => g.hoje < FGC_LIM && g.excede), at = G.filter(g => !g.excede && g.hoje >= FGC_LIM * 0.8 && g.hoje < FGC_LIM);
+    const it = [];
+    ex.forEach(g => it.push(`<b>${esc([...g.nomes].join(' / '))}</b>: posição de ${money(g.hoje)}, ${money(g.hoje - FGC_LIM)} acima do limite e sem cobertura.`));
+    fut.forEach(g => it.push(`<b>${esc([...g.nomes].join(' / '))}</b>: hoje ${money(g.hoje)}, mas o rendimento leva a ${money(g.pico.v)} em ${mmaa(g.pico.d)}, acima dos R$ 250 mil.`));
+    at.forEach(g => it.push(`<b>${esc([...g.nomes].join(' / '))}</b>: ${(g.hoje / FGC_LIM * 100).toFixed(1).replace('.', ',')}% do limite usado, sobram ${money(g.livreHoje)}.`));
+    if (!it.length) return `<div class="fgc-alertas" style="background:#edf7f0;border-color:#b5dcc3">✓ Nenhum conglomerado perto do limite do FGC.</div>`;
+    return `<div class="fgc-alertas${ex.length || fut.length ? ' ex' : ''}"><b>⚠ Alertas de FGC (${it.length})</b><ul>${it.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
   }
   function fgcView() {
     let h = `<section class="block fgc"><div class="block-h"><h2>Análise de carteira · espaço no FGC (bancários)</h2><span>Limite de R$ 250 mil por CPF e por conglomerado</span></div><div class="fgc-in">
@@ -954,14 +974,18 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     const G = grupos();
     const tot = G.reduce((s, g) => s + g.hoje, 0), nEx = G.filter(g => g.excede).length;
     h += `<div class="fgc-kpi"><div><span>Bancários com FGC hoje</span><b>${money(tot)}</b></div><div><span>Conglomerados</span><b>${G.length}</b></div><div><span>Passam de R$ 250 mil até o vencimento</span><b class="${nEx ? 'neg' : ''}">${nEx}</b></div></div>
-    <table class="tbl fgc-t"><thead><tr><th>Conglomerado</th><th class="num">Posição hoje</th><th class="num">Espaço hoje</th><th class="num">Pico projetado</th><th class="num">Nova aplic. até 1 ano</th><th class="num">2 anos</th><th class="num">3 anos</th><th class="num">5 anos</th><th>Próxima liberação</th></tr></thead><tbody>`;
+    ${fgcAlertas(G)}<p class="hint" style="margin:0 16px 8px">Limite do FGC: <b>R$ 250.000,00</b> por CPF e por conglomerado (baseado no valor da posição). Clique na linha para ver aplicações, liberações e ofertas.</p>
+    <table class="tbl fgc-t"><thead><tr><th>Emissor</th><th class="num">Valor investido</th><th class="num">Posição atual</th><th class="num">Saldo disponível</th><th class="num">% do limite</th><th class="num">Pico projetado</th><th>Próxima liberação</th><th>Status</th></tr></thead><tbody>`;
     G.forEach(g => {
       const ab = fgc.open.has(g.key), prox = g.libera.find(l => l.d > HOJE);
-      h += `<tr class="fgc-row${g.excede ? ' ex' : ''}" data-fk="${esc(g.key)}"><td><b>${ab ? '▾' : '▸'} ${esc([...g.nomes].join(' / '))}</b> <small>${g.ps.length} aplic.</small></td><td class="num">${money(g.hoje)}</td><td class="num"><b>${money(g.livreHoje)}</b></td>
-        <td class="num${g.excede ? ' neg' : ''}">${money(g.pico.v)}${g.pico.d > HOJE ? ` <small>${mmaa(g.pico.d)}</small>` : ''}</td>${g.horiz.map(v => `<td class="num">${money(v)}</td>`).join('')}
-        <td>${prox ? `${money(prox.v)} em ${mmaa(prox.d)}` : '-'}</td></tr>`;
+      const st = fgcStatus(g), pct = g.hoje / FGC_LIM * 100, cor = st.c === 'ok' ? '#1f8a4c' : st.c === 'at' ? '#d9a400' : '#b4372f';
+      h += `<tr class="fgc-row st-${st.c}${g.excede ? ' ex' : ''}" data-fk="${esc(g.key)}"><td><b>${ab ? '▾' : '▸'} ${esc([...g.nomes].join(' / ').toUpperCase())}</b> <small>${g.ps.length} aplic.</small></td>
+        <td class="num">${money(g.aplicado)}</td><td class="num"><b>${money(g.hoje)}</b></td><td class="num">${money(g.livreHoje)}</td>
+        <td class="num">${pct.toFixed(2).replace('.', ',')}%<span class="fgc-pct"><i style="width:${Math.min(100, pct)}%;background:${cor}"></i></span></td>
+        <td class="num${g.excede ? ' neg' : ''}">${money(g.pico.v)}${g.pico.d > HOJE ? ` <small>${mmaa(g.pico.d)}</small>` : ''}</td>
+        <td>${prox ? `${money(prox.v)} em ${mmaa(prox.d)}` : '-'}</td><td><span class="fgc-st ${st.c}" title="${esc(st.t)}">${st.c === 'ok' ? '✓' : '⚠'} ${st.l}</span></td></tr>`;
       if (ab) {
-        h += `<tr class="fgc-det"><td colspan="9"><div class="fgc-cols"><div><h4>Aplicações</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Taxa</th><th class="num">Aplicado</th><th class="num">Posição hoje</th><th>Vencimento</th><th class="num">Valor no vencimento</th></tr></thead><tbody>
+        h += `<tr class="fgc-det"><td colspan="8"><p class="hint" style="margin:0 0 8px">Nova aplicação a 100% do CDI coberta pelo FGC: ${[1, 2, 3, 5].map((T, i) => `até ${T} ano${T > 1 ? 's' : ''} <b>${money(g.horiz[i])}</b>`).join(' · ')}</p><div class="fgc-cols"><div><h4>Aplicações</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Taxa</th><th class="num">Aplicado</th><th class="num">Posição hoje</th><th>Vencimento</th><th class="num">Valor no vencimento</th></tr></thead><tbody>
           ${g.ps.slice().sort((a, b) => a.venc - b.venc).map(p => `<tr><td>${esc(p.nome)}</td><td>${esc(p.taxa)}</td><td class="num">${money(p.aplicado)}</td><td class="num">${money(p.pos)}</td><td>${p.venc.toLocaleDateString('pt-BR')}</td><td class="num">${money(p.pos * fator(p.ix, p.n, anos(p.venc)))}</td></tr>`).join('')}
           </tbody></table><h4>Espaço liberado no tempo</h4><table class="tbl mini"><thead><tr><th>Data</th><th class="num">Vence</th><th class="num">Espaço logo após</th></tr></thead><tbody>
           ${g.libera.map(l => `<tr><td>${l.d.toLocaleDateString('pt-BR')}</td><td class="num">${money(l.v)}</td><td class="num">${money(Math.max(0, FGC_LIM - expo(g.ps, anos(l.d) + 1e-6)))}</td></tr>`).join('')}</tbody></table></div>
