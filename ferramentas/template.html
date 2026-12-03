@@ -859,7 +859,10 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     });
     m.querySelector('#ex-q').focus();
   }
-  $('#pdf').addEventListener('click', () => abrirEscolha([curKey()]));
+  $('#pdf').addEventListener('click', e => {
+    if (st.view === 'fgc') { if (fgc.pos.length) fgcPDF(e.currentTarget); else $('#pdfmsg').textContent = 'Carregue a Posição Consolidada para gerar o PDF da análise.'; return; }
+    abrirEscolha([curKey()]);
+  });
   $('#pdfall').addEventListener('click', () => abrirEscolha(FULL));
   $('#pdfdest').addEventListener('click', () => abrirEscolha(DEST));
 
@@ -1009,7 +1012,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       return top.length ? `<div><h4>${IXN[ix]}</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Rating</th><th class="num">Taxa</th><th class="num">Gross Up</th><th class="num">Espaço coberto</th><th></th></tr></thead><tbody>
         ${top.map(o => `<tr><td>${esc(o.r.a)}${o.r.x ? ' <span class="tag">Isento IR</span>' : ''}${o.tem ? ' <small>· já possui</small>' : ''}</td><td>${esc(o.r.rt)}</td><td class="num">${esc(rate(o.r))}</td><td class="num"><b>${esc(gross(o.r))}</b></td><td class="num">${money(o.max)}</td><td class="fx"><button type="button" class="xmini" data-fx="${esc(o.key)}" title="Tirar ${esc(emBase(o.r))} do card">×</button></td></tr>`).join('')}</tbody></table></div>` : '';
     }).join('');
-    return `<div class="fgc-best"><div class="block-h"><h2>Melhores taxas de hoje onde ela tem espaço</h2><span>Bancários com FGC · top 7 emissores por indexador, ordenado pelo Gross Up · ${label()}</span></div>
+    return `<div class="fgc-best"><div class="block-h"><h2>Melhores taxas de hoje com espaço no FGC</h2><span>Bancários com FGC · top 7 emissores por indexador, ordenado pelo Gross Up · ${label()}</span></div>
       <div class="fgc-pz"><span>Prazo:</span>${BK.slice(0, 6).map((t, i) => `<button type="button" class="chip" data-fpz="${i}" aria-pressed="${fgc.pz.has(i)}">${t}</button>`).join('')}${fgc.pz.size ? '<button type="button" class="chip" data-fpz="x">Todos</button>' : '<small>todos de 6 meses a 5 anos</small>'}</div>
       <div class="fgc-pz"><span>Ano de vencimento:</span>${[...new Set(R.filter(r => r.c === 'EB' && FGC_TIPOS.test(r.a)).map(r => r.vd.slice(0, 4)))].sort().map(y => `<button type="button" class="chip" data-fano="${y}" aria-pressed="${fgc.ano.has(y)}">${y}</button>`).join('')}${fgc.ano.size ? '<button type="button" class="chip" data-fano="x">Todos</button>' : ''}</div>${fgc.excl.size ? `<div class="fgc-pz"><span>Fora do card:</span>${[...fgc.excl].map(k => `<button type="button" class="chip" aria-pressed="true" data-fxr="${esc(k)}" title="Voltar ${esc(k)} para o card">${esc(k)} ↺</button>`).join('')}<button type="button" class="chip" data-fxr="*">Restaurar todos</button></div>` : ''}<div class="fgc-best-g">${blocos || '<p class="hint">Nenhuma oferta com espaço suficiente hoje.</p>'}</div></div>`;
   }
