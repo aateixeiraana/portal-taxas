@@ -908,7 +908,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 
   // ---------- Análise FGC (bancários) ----------
   const FGC_LIM = 250000, FGC_TIPOS = /^(CDB|LCA|LCI|LC|RDB|LH)\b/;
-  const fgc = { file: '', conta: '', data: '', pos: [], cdi: 14.90, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() };
+  const fgc = { file: '', conta: '', data: '', pos: [], cdi: 13.50, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() };
   const STOP = new Set(['BANCO','BANK','S.A.','S.A','SA','S/A','S/','LTDA','FINANCEIRA','FINANCIAMENTOS','FINANCIADOR','CONSIGNADO','SCFI','CFI','SCD','SOCIEDADE','DE','DO','DA','CREDITO','CRÉDITO','(BRASIL)','BRASIL','-','GRUPO','INVESTIMENTO','MULTIPLO','MÚLTIPLO','CAPITAL']);
   const ALIAS = { 'CAIXA': 'CAIXA', 'CEF': 'CAIXA' };
   const fgcKey = nome => { const s = semAcento(nome.replace(/ - [A-Z]{3}\/\d{4}.*$/, '').replace(FGC_TIPOS, '')).replace(/[.,]/g, m => m === '.' ? '.' : ' ');
