@@ -180,6 +180,46 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 .foot .sig { margin-top: 14px; font-family: var(--display); font-weight: 700; color: var(--title); font-size: 16px; }
 .foot .sig span { display: block; font-family: var(--body); font-weight: 400; color: var(--gray); font-size: 13px; }
 @media (prefers-reduced-motion: no-preference) { .chip, .seg button, th.s { transition: background .15s, color .15s; } }
+/* Relatório FGC para o cliente (PDF): páginas A4 paisagem renderizadas fora da tela */
+#fgc-rp { position: fixed; left: -99999px; top: 0; }
+.rp-pg { width: 1123px; height: 794px; background: #fff; color: var(--navy); font-family: var(--body); display: flex; flex-direction: column; overflow: hidden; }
+.rp-pg header { background: var(--title); color: #fff; padding: 20px 36px 16px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 4px solid var(--accent); }
+.rp-pg header small { color: var(--accent); font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.rp-pg header h2 { color: #fff; font-size: 26px; margin: 2px 0 2px; }
+.rp-pg header span { color: #cfd6e0; font-size: 14px; }
+.rp-pg header aside { text-align: right; display: flex; flex-direction: column; gap: 2px; font-size: 14px; } .rp-pg header aside b { font-family: var(--display); font-size: 16px; }
+.rp-pg main { flex: 1; padding: 18px 36px 8px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.rp-pg footer { padding: 8px 36px 12px; display: flex; justify-content: space-between; gap: 30px; font-size: 10.5px; color: var(--gray); border-top: 1px solid var(--line); margin: 0 36px; padding-left: 0; padding-right: 0; } .rp-pg footer b { font-family: var(--display); color: var(--navy); font-size: 12px; }
+.rp-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.rp-kpis > div { background: var(--sand); border-left: 4px solid var(--title); padding: 10px 14px; border-radius: 4px; } .rp-kpis > div.al { border-left-color: var(--bad); }
+.rp-kpis span { display: block; font-size: 12.5px; color: var(--gray); text-transform: uppercase; letter-spacing: .03em; } .rp-kpis b { font-family: var(--display); font-size: 23px; color: var(--title); } .rp-kpis .al b { color: var(--bad); }
+.rp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; } .rp-g2.top { align-items: start; }
+.rp-card { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; background: #fff; }
+.rp-card h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 8px; color: var(--title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rp-donut { display: flex; align-items: center; gap: 18px; } .rp-donut svg { flex: none; }
+.rp-donut ul { list-style: none; margin: 0; padding: 0; flex: 1; font-size: 13.5px; } .rp-donut li { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.rp-donut li i { width: 11px; height: 11px; border-radius: 2px; flex: none; } .rp-donut li span { flex: 1; } .rp-donut li b { font-family: var(--display); }
+.rp-dk { font-size: 12px; fill: #5F594C; font-family: "PT Sans Narrow", Arial, sans-serif; } .rp-dv { font-size: 17px; font-weight: 700; fill: #1C283F; font-family: "Roboto Condensed", Arial, sans-serif; }
+.rp-bars { font-size: 13px; } .rp-bar { display: flex; align-items: center; gap: 8px; height: 19px; }
+.rp-bn { width: 150px; white-space: nowrap; overflow: hidden; text-overflow: clip; } .rp-bar > b { width: 48px; text-align: right; font-family: var(--display); }
+.rp-bt { position: relative; width: 330px; height: 11px; background: #EEEAE0; border-radius: 2px; } .rp-bt i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+.rp-bt em { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1.5px dashed #C08A1A; } .rp-bt em.l100 { border-left: 1.5px solid #9B2F2F; }
+.rp-bt.nob { background: none; height: 14px; } .rp-bt small { position: absolute; top: 0; font-size: 11px; color: var(--gray); }
+.rp-mut { color: var(--gray); font-size: 12px; margin: 2px 0 0; line-height: 1.35; }
+.rp-alert ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; columns: 2; column-gap: 28px; } .rp-alert li { padding: 3px 0 3px 12px; border-left: 3px solid #2F6B4F; margin-bottom: 4px; break-inside: avoid; }
+.rp-alert li.at { border-left-color: #C08A1A; } .rp-alert li.ex { border-left-color: #9B2F2F; }
+.rp-t { width: 100%; border-collapse: collapse; font-size: 13.5px; } .rp-t th { background: var(--beige); color: var(--title); font-family: var(--display); font-weight: 600; text-align: left; padding: 6px 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .02em; }
+.rp-t td { padding: 4px 8px; border-bottom: 1px solid #EEEAE0; vertical-align: middle; } .rp-t .n { text-align: right; white-space: nowrap; } .rp-t td small { color: var(--gray); margin-left: 4px; }
+.rp-t tr.s-at td { background: #FBF6E4; } .rp-t tr.s-ex td { background: #FBEDEC; } .rp-t .neg { color: var(--bad); }
+.rp-t tfoot td { font-family: var(--display); font-weight: 700; background: var(--sand); border-top: 2px solid var(--title); }
+.rp-t.cmp { font-size: 12.5px; } .rp-t.cmp td { padding: 2.5px 8px; } .rp-t.sm { font-size: 12.5px; } .rp-t.sm td { padding: 4px 6px; } .rp-t.sm th { padding: 5px 6px; font-size: 11.5px; } .rp-t.venc td.vz { color: #c8c0ae; }
+.rp-mini { display: inline-block; width: 44px; height: 5px; background: #EEEAE0; border-radius: 3px; margin-left: 6px; vertical-align: middle; overflow: hidden; } .rp-mini i { display: block; height: 100%; }
+.rp-st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-family: var(--display); font-weight: 600; letter-spacing: .03em; border: 1px solid; white-space: nowrap; }
+.rp-st.ok { color: #2F6B4F; border-color: #2F6B4F; } .rp-st.at { color: #9A6A12; border-color: #C08A1A; background: #FBF6E4; } .rp-st.ex { color: #9B2F2F; border-color: #9B2F2F; background: #FBEDEC; }
+.rp-col { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; height: 180px; padding-top: 6px; }
+.rp-col > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; } .rp-col i { width: 46px; background: var(--hdr); border-radius: 3px 3px 0 0; } .rp-col b { font-family: var(--display); font-size: 12.5px; } .rp-col span { font-family: var(--display); font-weight: 700; } .rp-col small { color: var(--gray); }
+.rp-det .rp-t td:first-child { max-width: 260px; }
+.rp-t .tag { margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -1000,15 +1040,20 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     return h;
   }
   // Card: melhores taxas de hoje onde a cliente ainda tem espaço (um emissor por linha, 6 meses a 5 anos)
-  function fgcMelhores(G) {
+  function fgcMelhoresDados(G) {
     const porKey = Object.fromEntries(G.map(g => [g.key, g]));
     const ofs = R.filter(r => r.c === 'EB' && FGC_TIPOS.test(r.a) && (fgc.ano.size ? fgc.ano.has(r.vd.slice(0, 4)) : r.b <= 5) && (!fgc.pz.size || fgc.pz.has(r.b))).map(r => {
       const key = fgcKey(emBase(r)), g = porKey[key], T = anos(new Date(+r.vd.slice(0, 4), +r.vd.slice(4, 6) - 1, +r.vd.slice(6, 8)));
       return { r, key, tem: !!g, max: maxNova(g ? g.ps : [], r.i, rnum(r), T) };
     }).filter(o => !fgc.excl.has(o.key)).filter(o => o.max >= Math.max(1000, o.r.am || 0));
-    const blocos = ['PRE', 'CDI', 'IPCA', 'CDI+'].map(ix => {
+    return ['PRE', 'CDI', 'IPCA', 'CDI+'].map(ix => {
       const top = [], seen = new Set();
       ofs.filter(o => o.r.i === ix).sort((a, b) => gnum(b.r) - gnum(a.r) || b.max - a.max).forEach(o => { if (top.length < 7 && !seen.has(o.key)) { seen.add(o.key); top.push(o); } });
+      return { ix, top };
+    });
+  }
+  function fgcMelhores(G) {
+    const blocos = fgcMelhoresDados(G).map(({ ix, top }) => {
       return top.length ? `<div><h4>${IXN[ix]}</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Rating</th><th class="num">Taxa</th><th class="num">Gross Up</th><th class="num">Espaço coberto</th><th></th></tr></thead><tbody>
         ${top.map(o => `<tr><td>${esc(o.r.a)}${o.r.x ? ' <span class="tag">Isento IR</span>' : ''}${o.tem ? ' <small>· já possui</small>' : ''}</td><td>${esc(o.r.rt)}</td><td class="num">${esc(rate(o.r))}</td><td class="num"><b>${esc(gross(o.r))}</b></td><td class="num">${money(o.max)}</td><td class="fx"><button type="button" class="xmini" data-fx="${esc(o.key)}" title="Tirar ${esc(emBase(o.r))} do card">×</button></td></tr>`).join('')}</tbody></table></div>` : '';
     }).join('');
@@ -1044,46 +1089,105 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     } catch (e) { fgc.erro = 'Erro ao ler o arquivo: ' + e.message; }
     render();
   }
-  // PDF da análise FGC: captura a seção como imagem e quebra em páginas A4 retrato nas bordas de linhas/blocos
+  // PDF da análise FGC: relatório próprio para o cliente (A4 paisagem), montado em páginas HTML fixas e convertido página a página
+  const FGC_COR = ['#1C283F', '#3B4D66', '#5E7290', '#8A9BB4', '#BEAE8B', '#D6CBB2', '#9A6A12', '#C9CFD8'];
+  const pct1 = v => (v * 100).toFixed(1).replace('.', ',') + '%';
+  function fgcDonut(G, tot) {
+    const top = G.slice(0, 7), resto = G.slice(7).reduce((s, g) => s + g.hoje, 0);
+    const fat = top.map(g => ({ n: [...g.nomes][0], v: g.hoje })); if (resto > 0) fat.push({ n: 'Demais (' + (G.length - 7) + ')', v: resto });
+    const R0 = 92, r0 = 56, cx = 110, cy = 110; let a = -Math.PI / 2, arcs = '';
+    fat.forEach((f, i) => {
+      const da = f.v / tot * 2 * Math.PI, a2 = a + da, big = da > Math.PI ? 1 : 0;
+      const p = (rr, t) => [cx + rr * Math.cos(t), cy + rr * Math.sin(t)].map(x => x.toFixed(2)).join(' ');
+      arcs += fat.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R0 + r0) / 2}" fill="none" stroke="${FGC_COR[0]}" stroke-width="${R0 - r0}"/>`
+        : `<path d="M ${p(R0, a)} A ${R0} ${R0} 0 ${big} 1 ${p(R0, a2)} L ${p(r0, a2)} A ${r0} ${r0} 0 ${big} 0 ${p(r0, a)} Z" fill="${FGC_COR[i % 8]}" stroke="#fff" stroke-width="1.5"/>`;
+      a = a2;
+    });
+    return `<div class="rp-donut"><svg width="220" height="220" viewBox="0 0 220 220">${arcs}<text x="110" y="104" text-anchor="middle" class="rp-dk">Posição atual</text><text x="110" y="126" text-anchor="middle" class="rp-dv">${money(tot)}</text></svg>
+      <ul>${fat.map((f, i) => `<li><i style="background:${FGC_COR[i % 8]}"></i><span>${esc(f.n)}</span><b>${pct1(f.v / tot)}</b></li>`).join('')}</ul></div>`;
+  }
+  function fgcBarras(G) {
+    const L = G.slice(0, 12), W = 330;
+    return `<div class="rp-bars">${L.map(g => { const st = fgcStatus(g), pc = g.hoje / FGC_LIM, cor = st.c === 'ok' ? '#2F6B4F' : st.c === 'at' ? '#C08A1A' : '#9B2F2F';
+      return `<div class="rp-bar"><span class="rp-bn">${esc([...g.nomes][0])}</span><span class="rp-bt"><i style="width:${Math.min(1, pc) * W}px;background:${cor}"></i><em style="left:${0.8 * W}px"></em><em class="l100" style="left:${W}px"></em></span><b>${pct1(pc)}</b></div>`; }).join('')}
+      <div class="rp-bar rp-bax"><span class="rp-bn"></span><span class="rp-bt nob"><small style="left:${0.8 * W - 14}px">80%</small><small style="left:${W - 18}px">100%</small></span><b></b></div>${G.length > 12 ? `<p class="rp-mut">Mostrando os 12 maiores de ${G.length} conglomerados.</p>` : ''}</div>`;
+  }
+  function fgcRelatorio() {
+    const G = grupos(), tot = G.reduce((s, g) => s + g.hoje, 0), apl = G.reduce((s, g) => s + g.aplicado, 0);
+    const livre = G.reduce((s, g) => s + g.livreHoje, 0), alertas = G.filter(g => fgcStatus(g).c !== 'ok');
+    const quem = fgc.conta ? 'Conta ' + fgc.conta : '';
+    const pags = [];
+    const pg = (titulo, sub, corpo) => pags.push({ titulo, sub, corpo });
+    // 1. resumo
+    const alertHtml = alertas.length ? alertas.map(g => { const st = fgcStatus(g);
+      const txt = g.hoje >= FGC_LIM ? `posição de ${money(g.hoje)}, ${money(g.hoje - FGC_LIM)} acima do limite e sem cobertura.` : g.excede ? `hoje ${money(g.hoje)}; com o rendimento, chega a ${money(g.pico.v)} em ${mmaa(g.pico.d)}, acima dos R$ 250 mil.` : `${pct1(g.hoje / FGC_LIM)} do limite usado, restam ${money(g.livreHoje)}.`;
+      return `<li class="${st.c}"><b>${esc([...g.nomes].join(' / '))}</b> ${txt}</li>`; }).join('') : '<li class="ok">Nenhum conglomerado próximo do limite do FGC.</li>';
+    pg('Resumo da cobertura do FGC', 'Aplicações bancárias com garantia do FGC (CDB, LCA, LCI, LC, RDB e LH)', `
+      <div class="rp-kpis"><div><span>Valor investido</span><b>${money(apl)}</b></div><div><span>Posição atual</span><b>${money(tot)}</b></div><div><span>Conglomerados</span><b>${G.length}</b></div><div><span>Espaço disponível somado</span><b>${money(livre)}</b></div><div class="${alertas.length ? 'al' : ''}"><span>Pontos de atenção</span><b>${alertas.length}</b></div></div>
+      <div class="rp-g2"><div class="rp-card"><h3>Distribuição por conglomerado</h3>${fgcDonut(G, tot)}</div><div class="rp-card"><h3>Uso do limite de R$ 250 mil</h3>${fgcBarras(G)}</div></div>
+      <div class="rp-card rp-alert"><h3>Pontos de atenção</h3><ul>${alertHtml}</ul></div>`);
+    // 2. tabela (paginada)
+    const POR = G.length <= 22 ? 22 : 18, cmp = Math.min(G.length, POR) > 16 ? ' cmp' : '';
+    for (let i = 0; i < G.length; i += POR) {
+      const fatia = G.slice(i, i + POR);
+      pg('Cobertura por conglomerado' + (G.length > POR ? ` (${Math.floor(i / POR) + 1}/${Math.ceil(G.length / POR)})` : ''), 'Limite de R$ 250.000,00 por CPF e por conglomerado, considerando a posição bruta', `
+        <table class="rp-t${cmp}"><thead><tr><th>Emissor</th><th class="n">Valor investido</th><th class="n">Posição atual</th><th class="n">Saldo disponível</th><th class="n">% do limite</th><th class="n">Pico projetado</th><th>Próxima liberação</th><th>Status</th></tr></thead><tbody>
+        ${fatia.map(g => { const st = fgcStatus(g), pc = g.hoje / FGC_LIM, prox = g.libera.find(l => l.d > HOJE), cor = st.c === 'ok' ? '#2F6B4F' : st.c === 'at' ? '#C08A1A' : '#9B2F2F';
+          return `<tr class="s-${st.c}"><td><b>${esc([...g.nomes].join(' / ').toUpperCase())}</b><small>${g.ps.length} aplic.</small></td><td class="n">${money(g.aplicado)}</td><td class="n"><b>${money(g.hoje)}</b></td><td class="n">${money(g.livreHoje)}</td>
+          <td class="n">${pct1(pc)}<span class="rp-mini"><i style="width:${Math.min(1, pc) * 100}%;background:${cor}"></i></span></td><td class="n${g.excede ? ' neg' : ''}">${money(g.pico.v)}${g.pico.d > HOJE ? ` <small>${mmaa(g.pico.d)}</small>` : ''}</td>
+          <td>${prox ? `${money(prox.v)} <small>em ${mmaa(prox.d)}</small>` : '-'}</td><td><span class="rp-st ${st.c}">${st.l}</span></td></tr>`; }).join('')}
+        </tbody>${i + POR >= G.length ? `<tfoot><tr><td>TOTAL</td><td class="n">${money(apl)}</td><td class="n">${money(tot)}</td><td class="n">${money(livre)}</td><td colspan="4"></td></tr></tfoot>` : ''}</table>
+        <p class="rp-mut">Pico projetado: maior valor que o conglomerado atinge até o último vencimento, somando o rendimento das aplicações atuais (CDI ${String(fgc.cdi).replace('.', ',')}% e IPCA ${String(fgc.ipca).replace('.', ',')}% a.a.). Próxima liberação: valor que vence primeiro e abre espaço no limite.</p>`);
+    }
+    // 3. detalhe dos conglomerados em atenção
+    if (alertas.length) {
+      const blocos = alertas.map(g => `<div class="rp-card rp-det"><h3>${esc([...g.nomes].join(' / '))} <span class="rp-st ${fgcStatus(g).c}">${fgcStatus(g).l}</span></h3>
+        <table class="rp-t sm"><thead><tr><th>Ativo</th><th>Taxa</th><th class="n">Posição hoje</th><th>Vencimento</th><th class="n">Valor no vencimento</th></tr></thead><tbody>
+        ${g.ps.slice().sort((a, b) => a.venc - b.venc).map(p => `<tr><td>${esc(p.nome)}</td><td>${esc(p.taxa)}</td><td class="n">${money(p.pos)}</td><td>${p.venc.toLocaleDateString('pt-BR')}</td><td class="n">${money(p.pos * fator(p.ix, p.n, anos(p.venc)))}</td></tr>`).join('')}</tbody></table>
+        <p class="rp-mut">Nova aplicação a 100% do CDI com cobertura total: ${[1, 2, 3, 5].map((T, i) => `${T} ano${T > 1 ? 's' : ''} ${money(g.horiz[i])}`).join(' · ')}</p></div>`);
+      for (let i = 0; i < blocos.length; i += 2) pg('Conglomerados que pedem atenção', 'Aplicações atuais e espaço para novas aplicações', `<div class="rp-g2 top">${blocos.slice(i, i + 2).join('')}</div>`);
+    }
+    // 4. vencimentos
+    if (fgc.vencs.length) {
+      const M = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'], base = fgc.patr || fgc.vencs.reduce((s, x) => s + x.v, 0);
+      const anosV = [...new Set(fgc.vencs.map(x => x.venc.getFullYear()))].sort(), porAno = anosV.map(a => ({ a, v: fgc.vencs.filter(x => x.venc.getFullYear() === a).reduce((s, x) => s + x.v, 0) }));
+      const mx = Math.max(...porAno.map(x => x.v)), vt = porAno.reduce((s, x) => s + x.v, 0);
+      const k = v => v >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mi' : Math.round(v / 1e3) + ' mil';
+      pg('Vencimentos provisionados', `Renda fixa, Tesouro Direto e COE · % sobre o patrimônio total de ${money(base)}`, `
+        <div class="rp-card"><div class="rp-col">${porAno.map(x => `<div><b>${k(x.v)}</b><i style="height:${Math.max(3, x.v / mx * 120)}px"></i><span>${x.a}</span><small>${pct1(x.v / base)}</small></div>`).join('')}</div></div>
+        <table class="rp-t sm venc"><thead><tr><th>Ano</th>${M.map(m => `<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">%</th></tr></thead><tbody>
+        ${anosV.map(a => { const ls = fgc.vencs.filter(x => x.venc.getFullYear() === a); return `<tr><td><b>${a}</b></td>${M.map((_, m) => { const v = ls.filter(x => x.venc.getMonth() === m).reduce((s, x) => s + x.v, 0); return `<td class="n${v ? '' : ' vz'}">${v ? k(v) : '-'}</td>`; }).join('')}<td class="n"><b>${money(ls.reduce((s, x) => s + x.v, 0))}</b></td><td class="n">${pct1(ls.reduce((s, x) => s + x.v, 0) / base)}</td></tr>`; }).join('')}
+        </tbody><tfoot><tr><td>TOTAL</td><td colspan="12"></td><td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td></tr></tfoot></table>`);
+    }
+    // 5. oportunidades
+    const mel = fgcMelhoresDados(G).filter(b => b.top.length);
+    if (mel.length) {
+      const filtro = [fgc.pz.size ? 'prazos ' + [...fgc.pz].sort().map(i => BK[i]).join(', ') : 'prazos de 6 meses a 5 anos', fgc.ano.size ? 'vencimento em ' + [...fgc.ano].sort().join(', ') : ''].filter(Boolean).join(' · ');
+      for (let q = 0; q < mel.length; q += 2) pg('Oportunidades com espaço no FGC' + (mel.length > 2 ? ` (${q / 2 + 1}/${Math.ceil(mel.length / 2)})` : ''), `Ofertas de ${D.date} · top emissores por indexador, ordenados pelo Gross Up · ${filtro}`, `<div class="rp-g2 top">${mel.slice(q, q + 2).map(({ ix, top }) => `<div class="rp-card"><h3>${IXN[ix]}</h3><table class="rp-t sm"><thead><tr><th>Ativo</th><th>Rating</th><th class="n">Taxa</th><th class="n">Gross Up</th><th class="n">Aplicação coberta</th></tr></thead><tbody>
+        ${top.map(o => `<tr><td>${esc(o.r.a)}${o.r.x ? ' <small class="tag">Isento</small>' : ''}</td><td>${esc(o.r.rt)}</td><td class="n">${esc(rate(o.r))}</td><td class="n"><b>${esc(gross(o.r))}</b></td><td class="n">${money(o.max)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
+        <p class="rp-mut">Aplicação coberta: maior valor que pode ser aplicado hoje nessa oferta sem que o conglomerado passe de R$ 250 mil até o vencimento, já considerando as aplicações atuais. Taxas indicativas, sujeitas a disponibilidade.</p>`);
+    }
+    const data = new Date().toLocaleDateString('pt-BR');
+    return pags.map((p, i) => `<div class="rp-pg"><header><div><small>Análise de carteira · Renda Fixa</small><h2>${p.titulo}</h2><span>${p.sub}</span></div><aside>${quem ? `<b>${esc(quem)}</b>` : ''}<span>${data}</span></aside></header>
+      <main>${p.corpo}</main><footer><span>Material informativo, não constitui recomendação. Valores projetados com taxas indicativas e agrupamento de conglomerados por nome do emissor; o FGC garante até R$ 250 mil por CPF e conglomerado, com teto global de R$ 1 milhão a cada 4 anos.</span><b>${i + 1}/${pags.length}</b></footer></div>`);
+  }
   async function fgcPDF(btn) {
-    const sec = document.querySelector('section.fgc');
-    if (!sec || !window.html2canvas || !window.jspdf) { alert('Não foi possível carregar o gerador de PDF. Recarregue a página.'); return; }
+    if (!window.html2canvas || !window.jspdf) { alert('Não foi possível carregar o gerador de PDF. Recarregue a página.'); return; }
     const txt = btn.textContent; btn.textContent = 'Gerando PDF…'; btn.disabled = true;
+    const box = document.createElement('div'); box.id = 'fgc-rp'; box.innerHTML = fgcRelatorio().join(''); document.body.appendChild(box);
     try {
-      const top0 = sec.getBoundingClientRect().top;
-      const cortes = [...sec.querySelectorAll('tr, .block, .fgc-kpi, .fgc-alertas, h4, .fgc-nota, .fgc-cols > div')]
-        .map(e => e.getBoundingClientRect().top - top0).filter(y => y > 0);
-      const blocos = [...sec.querySelectorAll('.fgc-venc, .fgc-best, table.fgc-t')].map(e => { const r = e.getBoundingClientRect(); return [r.top - top0, r.bottom - top0]; });
-      const SC = 2;
-      const cv = await html2canvas(sec, { scale: SC, backgroundColor: '#ffffff', logging: false, windowWidth: Math.max(document.documentElement.clientWidth, sec.scrollWidth),
-        onclone: d => {
-          const s2 = d.querySelector('section.fgc');
-          s2.querySelectorAll('.fgc-up label, .fgc-up button, [data-fx]').forEach(e => { e.style.visibility = 'hidden'; });
-          s2.querySelectorAll('.fgc-par input').forEach(e => { e.style.border = 'none'; e.style.background = 'transparent'; e.style.fontWeight = '700'; });
-          s2.querySelectorAll('.rc-em, td, th').forEach(e => { e.style.textOverflow = 'clip'; });
-        } });
+      await (document.fonts ? document.fonts.ready : Promise.resolve());
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
-      const PW = 841.89, PH = 595.28, mg = 24, head = 22, foot = 18, w = PW - 2 * mg, k = w / (cv.width / SC);
-      const util = (PH - 2 * mg - head - foot) / k;
-      const H = cv.height / SC, pts = [...new Set(cortes.map(y => Math.round(y)))].sort((a, b) => a - b);
-      const pags = []; let y = 0;
-      while (y < H - 1) { let fim = Math.min(H, y + util); if (fim < H) { const c = pts.filter(p => p > y + 40 && p <= fim); if (c.length) fim = c[c.length - 1]; const bl = blocos.find(([t, e]) => t > y + 40 && t < fim && e > fim && e - t < util); if (bl) fim = bl[0]; } pags.push([y, fim]); y = fim; }
-      const quem = fgc.conta ? 'Conta ' + fgc.conta : (fgc.file || '');
-      pags.forEach(([a, b], i) => {
+      const pgs = [...box.querySelectorAll('.rp-pg')];
+      for (let i = 0; i < pgs.length; i++) {
+        const cv = await html2canvas(pgs[i], { scale: 2, backgroundColor: '#ffffff', logging: false });
         if (i) pdf.addPage();
-        const sl = document.createElement('canvas'); sl.width = cv.width; sl.height = Math.round((b - a) * SC);
-        sl.getContext('2d').drawImage(cv, 0, Math.round(a * SC), cv.width, sl.height, 0, 0, cv.width, sl.height);
-        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.setTextColor(30, 42, 60);
-        pdf.text('Análise de carteira · espaço no FGC' + (quem ? ' · ' + quem : ''), mg, mg + 10);
-        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(110);
-        pdf.text('Gerado em ' + new Date().toLocaleDateString('pt-BR') + ' · ofertas de ' + D.date, PW - mg, mg + 10, { align: 'right' });
-        pdf.addImage(sl.toDataURL('image/jpeg', 0.92), 'JPEG', mg, mg + head, w, (b - a) * k);
-        pdf.setFontSize(7); pdf.text('Material informativo. Valores projetados com taxas indicativas; confira os grupos de conglomerado. Página ' + (i + 1) + ' de ' + pags.length, mg, PH - mg + 4);
-      });
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 841.89, 595.28);
+      }
       pdf.save('analise_fgc' + (fgc.conta ? '_' + fgc.conta : '') + '_' + new Date().toISOString().slice(0, 10) + '.pdf');
     } catch (e) { alert('Erro ao gerar o PDF: ' + e.message); }
-    btn.textContent = txt; btn.disabled = false;
+    box.remove(); btn.textContent = txt; btn.disabled = false;
   }
   function fgcBind() {
     const f = $('#fgc-file'); if (!f) return;
