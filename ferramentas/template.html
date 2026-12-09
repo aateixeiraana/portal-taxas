@@ -440,6 +440,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     return { cp, tp, eb, cef };
   }
   const SEM_TP = !R.some(r => r.c === 'TP');
+  const AVISO_X = D.aviso || '';
   const AVISO_TP = `Títulos Públicos indisponíveis no Hub XP na atualização de ${D.date}. As demais classes estão atualizadas.`;
   function resumoCliente(rows) {
     const { cp, tp, eb, cef } = selResumo(rows);
@@ -714,6 +715,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       doc.setFont('RC', 'bold'); doc.setFontSize(21); doc.setTextColor(...TITLE); doc.text(docTitle, M, 52);
       doc.setFont('PT', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...GRAY); doc.text(SUB, M, 68);
       let y = 80;
+      if (AVISO_X) { doc.setFont('PT', 'bold'); doc.setFontSize(9); doc.setTextColor(150, 105, 20); doc.splitTextToSize(AVISO_X, W - 2 * M).forEach(l => { doc.text(l, M, y); y += 12; }); y += 1; doc.setFont('PT', 'normal'); doc.setTextColor(...GRAY); }
       if (SEM_TP && (isDiario || full || views.some(v => v === 'titulos'))) { doc.setFont('PT', 'bold'); doc.setFontSize(9); doc.setTextColor(150, 105, 20); doc.text(AVISO_TP, M, y); y += 13; doc.setFont('PT', 'normal'); doc.setTextColor(...GRAY); }
       const ft = filtrosTexto();
       if (ft) { doc.setFontSize(8.5); const l = doc.splitTextToSize(ft, AW); doc.text(l, M, y); y += l.length * 10; }
@@ -1206,6 +1208,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     const nEB = rows.filter(r => r.c === 'EB').length, nCP = rows.filter(r => r.c === 'CP' || r.c === 'LF').length, nTP = rows.filter(r => r.c === 'TP').length;
     $('#n-emissao').textContent = nEB; $('#n-credito').textContent = nCP; $('#n-titulos').textContent = nTP;
     let html = `<div class="summary"><span><b>${rows.length}</b> ativos com os filtros atuais</span><span>${nEB} de Emissão Bancária · ${nCP} de Crédito Privado e LF · ${nTP} de Títulos Públicos</span><span>Exibindo: <b style="font-size:15px">${label()}</b></span></div>`;
+    if (AVISO_X) html += `<div class="aviso-tp">${esc(AVISO_X)}</div>`;
     if (SEM_TP) html += `<div class="aviso-tp">${AVISO_TP}</div>`;
     if (st.view === 'destaques' || st.view === 'resumo') html += srcBar();
     if (st.view === 'resumo' && st.src === 'RES') st.src = 'EB';

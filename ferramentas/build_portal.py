@@ -8,7 +8,8 @@ src, date, time = sys.argv[1], sys.argv[2], sys.argv[3]
 recs = build(src, date)
 for r in recs:  # arredonda para enxugar o JSON
     r["pu"] = round(r["pu"], 2); r["am"] = round(r["am"], 2)
-payload = json.dumps({"date": date, "time": time.replace(":", "h"), "recs": recs}, ensure_ascii=False, separators=(",", ":"))
+aviso = sys.argv[4] if len(sys.argv) > 4 else ""
+payload = json.dumps({"date": date, "time": time.replace(":", "h"), "recs": recs, "aviso": aviso}, ensure_ascii=False, separators=(",", ":"))
 payload = payload.replace("</", "<\\/")
 here = os.path.dirname(os.path.abspath(__file__))
 import base64
