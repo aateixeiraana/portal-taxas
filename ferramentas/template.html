@@ -249,6 +249,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     <a href="#titulos" data-v="titulos">Títulos Públicos <span class="n" id="n-titulos"></span></a>
     <a href="#resumo" data-v="resumo">Resumo por emissor</a>
     <a href="#fgc" data-v="fgc">Análise FGC</a>
+    <a href="#cpa" data-v="cpa">Análise Crédito Privado</a>
   </nav>
 </header>
 
@@ -902,6 +903,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     m.querySelector('#ex-q').focus();
   }
   $('#pdf').addEventListener('click', e => {
+    if (st.view === 'cpa') { $('#pdfmsg').textContent = 'O PDF da análise de crédito privado ainda não está disponível.'; return; }
     if (st.view === 'fgc') { if (fgc.pos.length) fgcPDF(e.currentTarget); else $('#pdfmsg').textContent = 'Carregue a Posição Consolidada para gerar o PDF da análise.'; return; }
     abrirEscolha([curKey()]);
   });
@@ -910,7 +912,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 
   // ---------- Análise FGC (bancários) ----------
   const FGC_LIM = 250000, FGC_TIPOS = /^(CDB|LCA|LCI|LC|RDB|LH)\b/;
-  const fgc = { file: '', conta: '', data: '', pos: [], cdi: 13.50, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() };
+  const fgc = { file: '', conta: '', data: '', pos: [], cp: [], cdi: 13.50, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() };
   const STOP = new Set(['BANCO','BANK','S.A.','S.A','SA','S/A','S/','LTDA','FINANCEIRA','FINANCIAMENTOS','FINANCIADOR','CONSIGNADO','SCFI','CFI','SCD','SOCIEDADE','DE','DO','DA','CREDITO','CRÉDITO','(BRASIL)','BRASIL','-','GRUPO','INVESTIMENTO','MULTIPLO','MÚLTIPLO','CAPITAL']);
   const ALIAS = { 'CAIXA': 'CAIXA', 'CEF': 'CAIXA' };
   const fgcKey = nome => { const s = semAcento(nome.replace(/ - [A-Z]{3}\/\d{4}.*$/, '').replace(FGC_TIPOS, '')).replace(/[.,]/g, m => m === '.' ? '.' : ' ');
@@ -937,7 +939,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     if (/CDI/.test(u)) return ['CDI', n]; return ['PRE', n];
   }
   function lerCarteira(rows) {
-    const out = []; let map = null; let conta = '';
+    const out = [], cp = []; let map = null; let conta = '';
     rows.forEach(r => {
       const cells = r.map(c => c == null ? '' : String(c).trim());
       const j = cells.join(' '); const mc = j.match(/Conta:\s*(\d+)/); if (mc) conta = mc[1];
@@ -947,11 +949,14 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       const nome = cells.slice(0, map.a).find(c => c) || '';
       if (!nome) return;
       if (/\|/.test(nome) || !brData(cells[map.v])) { if (/\|/.test(nome)) map = null; return; }
-      if (!FGC_TIPOS.test(nome)) return;
+      const ehFgc = FGC_TIPOS.test(nome), ehCp = CP_TIPOS.test(nome);
+      if (!ehFgc && !ehCp) return;
       const [ix, n] = taxaCarteira(cells[map.t]);
-      out.push({ nome, tipo: nome.split(' ')[0], emissor: fgcNome(nome), key: fgcKey(nome), apl: brData(cells[map.a]), venc: brData(cells[map.v]), taxa: cells[map.t], ix, n, aplicado: brNum(cells[map.ap]), pos: brNum(cells[map.p]) });
+      const base = { nome, tipo: nome.split(' ')[0], apl: brData(cells[map.a]), venc: brData(cells[map.v]), taxa: cells[map.t], ix, n, aplicado: brNum(cells[map.ap]), pos: brNum(cells[map.p]) };
+      if (ehFgc) out.push({ ...base, emissor: fgcNome(nome), key: fgcKey(nome) });
+      else cp.push({ ...base, emissor: cpNome(nome), key: cpKey(cpNome(nome)) });
     });
-    return { pos: out, conta };
+    return { pos: out, cp, conta };
   }
   // Todos os vencimentos de Renda Fixa, Tesouro Direto e COE, e o patrimônio total
   function lerVencimentos(rows) {
@@ -1086,8 +1091,9 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       if (!window.XLSX) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => ko(new Error('não consegui carregar o leitor de Excel')); document.head.appendChild(s); });
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       let rows = []; wb.SheetNames.forEach(n => rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' })));
-      const { pos, conta } = lerCarteira(rows); const { vencs, patr } = lerVencimentos(rows);
-      Object.assign(fgc, { file: file.name, conta, pos, vencs, patr, erro: pos.length ? '' : 'Não encontrei CDB, LCA, LCI, LC, RDB ou LH neste arquivo. Confira se é a Posição Consolidada do Hub.', open: new Set() });
+      const { pos, cp, conta } = lerCarteira(rows); const { vencs, patr } = lerVencimentos(rows);
+      Object.assign(fgc, { file: file.name, conta, pos, cp, vencs, patr, erro: pos.length || cp.length ? '' : 'Não encontrei aplicações de renda fixa neste arquivo. Confira se é a Posição Consolidada do Hub.', open: new Set() });
+      cpa.open = new Set();
     } catch (e) { fgc.erro = 'Erro ao ler o arquivo: ' + e.message; }
     render();
   }
@@ -1191,11 +1197,101 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     } catch (e) { alert('Erro ao gerar o PDF: ' + e.message); }
     box.remove(); btn.textContent = txt; btn.disabled = false;
   }
+
+  // ---------- Análise de Crédito Privado (concentração por emissor sobre o patrimônio total) ----------
+  const CP_TIPOS = /^(DEB|CRI|CRA|CDCA|CPRF|CPR|NC|CCB|LF|LFSN|LFSC|LIG)\b/;
+  const cpa = { lim: 2.5, open: new Set(), pz: new Set(), ano: new Set(), excl: new Set() };
+  const CP_STOP = new Set(['S.A.','S.A','SA','S/A','S/','LTDA','BANCO','BANK','HOLDING','PARTICIPACOES','CIA','COMPANHIA','DE','DO','DA','DOS','E','-','&','I','II']);
+  const CP_DOIS = new Set(['SAO','VALE','REDE','ROTA','MATA','SERRA','LAGOA','USINA','HOSPITAL','COMPLEXO','CONCESSIONARIA','NOVA','BOA','BEM','AGRO','ADUBOS','PLANO','MOURA','CONSTRUTORA','BRASIL','LAR','NATURAL','UHE','UTE','ER','PETRO','M.','JF','BR','FS','ACO','SOLAR','EMPRESA','CENTRAIS']);
+  const cpNome = nome => nome.replace(/ - [A-Z]{3}\/\d{4}.*$/, '').replace(CP_TIPOS, '').trim();
+  const cpKey = nome => { const w = semAcento(nome.replace(/\(.*?\)/g, ' ').toUpperCase()).split(/[\s\-]+/).filter(x => x && !CP_STOP.has(x));
+    if (!w.length) return nome.toUpperCase(); return (CP_DOIS.has(w[0]) || w[0].length <= 2) && w[1] ? w[0] + ' ' + w[1] : w[0]; };
+  const cpLim = () => (fgc.patr || 0) * cpa.lim / 100;
+  function cpaGrupos() {
+    const g = {}, L = cpLim();
+    fgc.cp.forEach(p => { (g[p.key] = g[p.key] || { key: p.key, nomes: new Set(), tipos: new Set(), ps: [] }).ps.push(p); g[p.key].nomes.add(p.emissor); g[p.key].tipos.add(p.tipo); });
+    return Object.values(g).map(x => {
+      const hoje = x.ps.reduce((s, p) => s + p.pos, 0), aplicado = x.ps.reduce((s, p) => s + p.aplicado, 0);
+      const prox = x.ps.slice().sort((a, b) => a.venc - b.venc).find(p => p.venc > HOJE);
+      const ofertas = R.filter(r => (r.c === 'CP' || r.c === 'LF') && cpKey(emBase(r)) === x.key).sort((a, b) => a.vd.localeCompare(b.vd) || gnum(b) - gnum(a));
+      return { ...x, hoje, aplicado, pp: fgc.patr ? hoje / fgc.patr : 0, pl: L ? hoje / L : 0, livre: Math.max(0, L - hoje), prox, ofertas };
+    }).sort((a, b) => b.hoje - a.hoje);
+  }
+  function cpaStatus(g) {
+    if (g.pl > 1 + 1e-9) return { c: 'ex', l: 'ACIMA DO LIMITE', t: 'Exposição acima do limite por emissor' };
+    if (g.pl >= 0.8) return { c: 'at', l: 'ATENÇÃO', t: 'Já usa 80% ou mais do limite por emissor' };
+    return { c: 'ok', l: 'OK', t: 'Dentro do limite' };
+  }
+  const pctBR = (v, d = 2) => (v * 100).toFixed(d).replace('.', ',') + '%';
+  function cpaView() {
+    const L = cpLim();
+    let h = `<section class="block fgc"><div class="block-h"><h2>Análise de carteira · concentração em crédito privado</h2><span>Limite por emissor de ${String(cpa.lim).replace('.', ',')}% do patrimônio total</span></div><div class="fgc-in">
+      <div class="fgc-up"><label class="pdfbtn" for="fgc-file">Carregar Posição Consolidada (Excel)</label><input type="file" id="fgc-file" accept=".xlsx,.xls" hidden>
+      ${fgc.file || fgc.erro ? '<button type="button" class="pdfbtn" id="fgc-clear">Limpar análise</button>' : ''}<span>${fgc.file ? `<b>${esc(fgc.file)}</b>${fgc.conta ? ' · conta ' + esc(fgc.conta) : ''} · ${fgc.cp.length} aplicações de crédito privado e LF` : 'Exporte a Posição Consolidada do cliente no Hub e carregue aqui (o mesmo arquivo da Análise FGC). O arquivo é lido só no seu navegador, nada é enviado.'}</span></div>
+      <div class="fgc-par">Limite por emissor: <input id="cpa-lim" type="number" step="0.1" min="0.1" max="20" value="${cpa.lim}">% do patrimônio total ${[2, 2.5, 3].map(v => `<button type="button" class="chip" data-clim="${v}" aria-pressed="${cpa.lim === v}">${String(v).replace('.', ',')}%</button>`).join('')}${fgc.patr ? ` · patrimônio total ${money(fgc.patr)} · limite de <b>${money(L)}</b> por emissor` : ''}</div>
+      ${fgc.erro ? `<p class="aviso-tp">${esc(fgc.erro)}</p>` : ''}${fgc.file && !fgc.patr ? '<p class="aviso-tp">Não encontrei o patrimônio total no arquivo ("Este é o seu patrimônio"), então o limite não pôde ser calculado.</p>' : ''}</div>`;
+    if (!fgc.file) return h + `<p class="hint" style="padding:0 16px 16px">Entram na conta debêntures, CRI, CRA, CDCA, CPR, NC, CCB, LF e LIG. Bancários com FGC, títulos públicos, fundos e COE ficam fora. O limite padrão é ${String(cpa.lim).replace('.', ',')}% do patrimônio total por emissor e pode ser ajustado acima.</p></section>`;
+    const G = cpaGrupos(), tot = G.reduce((s, g) => s + g.hoje, 0), nEx = G.filter(g => cpaStatus(g).c === 'ex').length;
+    h += `<div class="fgc-kpi"><div><span>Crédito privado e LF hoje</span><b>${money(tot)}</b></div><div><span>% do patrimônio total</span><b>${fgc.patr ? pctBR(tot / fgc.patr, 1) : '-'}</b></div><div><span>Emissores</span><b>${G.length}</b></div><div><span>Limite por emissor</span><b>${money(L)}</b></div><div><span>Emissores acima do limite</span><b class="${nEx ? 'neg' : ''}">${nEx}</b></div></div>`;
+    const al = G.filter(g => cpaStatus(g).c !== 'ok');
+    h += al.length ? `<div class="fgc-alertas${nEx ? ' ex' : ''}"><b>⚠ Alertas de concentração (${al.length})</b><ul>${al.map(g => `<li><b>${esc([...g.nomes].join(' / '))}</b>: ${money(g.hoje)}, ${pctBR(g.pp)} do patrimônio${g.pl > 1 ? `, ${money(g.hoje - L)} acima do limite de ${String(cpa.lim).replace('.', ',')}%` : `, sobram ${money(g.livre)} até o limite`}.</li>`).join('')}</ul></div>`
+      : (G.length ? `<div class="fgc-alertas" style="background:#edf7f0;border-color:#b5dcc3">✓ Nenhum emissor perto do limite de ${String(cpa.lim).replace('.', ',')}% do patrimônio.</div>` : '');
+    h += `<p class="hint" style="margin:0 16px 8px">Emissores agrupados pelo nome (ex.: Cemig e Cemig D). Clique na linha para ver as aplicações e as ofertas de hoje do emissor.</p>
+    <table class="tbl fgc-t"><thead><tr><th>Emissor</th><th>Tipos</th><th class="num">Valor investido</th><th class="num">Posição atual</th><th class="num">% do patrimônio</th><th class="num">Saldo disponível</th><th class="num">% do limite</th><th>Próximo vencimento</th><th>Status</th></tr></thead><tbody>`;
+    G.forEach(g => {
+      const ab = cpa.open.has(g.key), st2 = cpaStatus(g), cor = st2.c === 'ok' ? '#1f8a4c' : st2.c === 'at' ? '#d9a400' : '#b4372f';
+      h += `<tr class="fgc-row st-${st2.c}" data-ck="${esc(g.key)}"><td><b>${ab ? '▾' : '▸'} ${esc([...g.nomes].join(' / ').toUpperCase())}</b> <small>${g.ps.length} aplic.</small></td><td>${[...g.tipos].join(', ')}</td>
+        <td class="num">${money(g.aplicado)}</td><td class="num"><b>${money(g.hoje)}</b></td><td class="num">${pctBR(g.pp)}</td><td class="num">${money(g.livre)}</td>
+        <td class="num">${pctBR(g.pl, 1)}<span class="fgc-pct"><i style="width:${Math.min(100, g.pl * 100)}%;background:${cor}"></i></span></td>
+        <td>${g.prox ? `${money(g.prox.pos)} em ${mmaa(g.prox.venc)}` : '-'}</td><td><span class="fgc-st ${st2.c}" title="${esc(st2.t)}">${st2.c === 'ok' ? '✓' : '⚠'} ${st2.l}</span></td></tr>`;
+      if (ab) h += `<tr class="fgc-det"><td colspan="9"><div class="fgc-cols"><div><h4>Aplicações</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Taxa</th><th class="num">Aplicado</th><th class="num">Posição hoje</th><th>Vencimento</th></tr></thead><tbody>
+        ${g.ps.slice().sort((a, b) => a.venc - b.venc).map(p => `<tr><td>${esc(p.nome)}</td><td>${esc(p.taxa)}</td><td class="num">${money(p.aplicado)}</td><td class="num">${money(p.pos)}</td><td>${p.venc.toLocaleDateString('pt-BR')}</td></tr>`).join('')}</tbody></table></div>
+        <div><h4>Ofertas de hoje deste emissor (${label()})</h4>${g.ofertas.length ? `<table class="tbl mini"><thead><tr><th>Ativo</th><th>Taxa</th><th>Gross Up</th><th>Rating</th><th class="num">Espaço até o limite</th></tr></thead><tbody>
+        ${g.ofertas.map(r => `<tr><td>${esc(r.a)}</td><td>${esc(rate(r))}</td><td>${esc(gross(r))}</td><td>${esc(r.rt)}</td><td class="num${g.livre < 1000 ? ' neg' : ''}"><b>${money(g.livre)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="hint">Sem oferta deste emissor no Hub hoje.</p>'}</div></div></td></tr>`;
+    });
+    h += `</tbody></table>${G.length ? '' : '<p class="hint" style="padding:0 16px">Nenhuma aplicação de crédito privado ou LF neste arquivo.</p>'}` + cpaMelhores(G) + `<p class="hint fgc-nota">Concentração medida pela posição bruta de hoje sobre o patrimônio total da Posição Consolidada. Saldo disponível = limite por emissor (${String(cpa.lim).replace('.', ',')}% do patrimônio) menos a posição atual no emissor. Emissores sem posição têm o limite inteiro disponível. O agrupamento por emissor usa o nome do ativo; confira grupos e devedores de CRI/CRA. Taxas indicativas.</p></section>`;
+    return h;
+  }
+  function cpaMelhoresDados(G) {
+    const porKey = Object.fromEntries(G.map(g => [g.key, g])), L = cpLim();
+    const ofs = R.filter(r => (r.c === 'CP' || r.c === 'LF') && (cpa.ano.size ? cpa.ano.has(r.vd.slice(0, 4)) : true) && (!cpa.pz.size || cpa.pz.has(r.b))).map(r => {
+      const key = cpKey(emBase(r)), g = porKey[key];
+      return { r, key, tem: !!g, max: g ? g.livre : L };
+    }).filter(o => !cpa.excl.has(o.key)).filter(o => o.max >= Math.max(1000, o.r.am || 0));
+    return ['PRE', 'CDI', 'IPCA', 'CDI+'].map(ix => {
+      const top = [], seen = new Set();
+      ofs.filter(o => o.r.i === ix).sort((a, b) => gnum(b.r) - gnum(a.r) || b.max - a.max).forEach(o => { if (top.length < 7 && !seen.has(o.key)) { seen.add(o.key); top.push(o); } });
+      return { ix, top };
+    });
+  }
+  function cpaMelhores(G) {
+    if (!fgc.patr) return '';
+    const blocos = cpaMelhoresDados(G).map(({ ix, top }) => top.length ? `<div><h4>${IXN[ix]}</h4><table class="tbl mini"><thead><tr><th>Ativo</th><th>Rating</th><th class="num">Taxa</th><th class="num">Gross Up</th><th class="num">Espaço</th><th></th></tr></thead><tbody>
+      ${top.map(o => `<tr><td>${esc(o.r.a)}${o.r.x ? ' <span class="tag">Isento IR</span>' : ''}${o.tem ? ' <small>· já possui</small>' : ''}</td><td>${esc(o.r.rt)}</td><td class="num">${esc(rate(o.r))}</td><td class="num"><b>${esc(gross(o.r))}</b></td><td class="num">${money(o.max)}</td><td class="fx"><button type="button" class="xmini" data-cx="${esc(o.key)}" title="Tirar ${esc(emBase(o.r))} do card">×</button></td></tr>`).join('')}</tbody></table></div>` : '').join('');
+    const anosD = [...new Set(R.filter(r => r.c === 'CP' || r.c === 'LF').map(r => r.vd.slice(0, 4)))].sort();
+    return `<div class="fgc-best"><div class="block-h"><h2>Melhores taxas de hoje com espaço no limite</h2><span>Crédito privado e LF · top 7 emissores por indexador, ordenado pelo Gross Up · ${label()}</span></div>
+      <div class="fgc-pz"><span>Prazo:</span>${BK.map((t, i) => `<button type="button" class="chip" data-cpz="${i}" aria-pressed="${cpa.pz.has(i)}">${t}</button>`).join('')}${cpa.pz.size ? '<button type="button" class="chip" data-cpz="x">Todos</button>' : '<small>todos os prazos</small>'}</div>
+      <div class="fgc-pz"><span>Ano de vencimento:</span>${anosD.map(y => `<button type="button" class="chip" data-cano="${y}" aria-pressed="${cpa.ano.has(y)}">${y}</button>`).join('')}${cpa.ano.size ? '<button type="button" class="chip" data-cano="x">Todos</button>' : ''}</div>
+      ${cpa.excl.size ? `<div class="fgc-pz"><span>Fora do card:</span>${[...cpa.excl].map(k => `<button type="button" class="chip" aria-pressed="true" data-cxr="${esc(k)}" title="Voltar ${esc(k)} para o card">${esc(k)} ↺</button>`).join('')}<button type="button" class="chip" data-cxr="*">Restaurar todos</button></div>` : ''}
+      <div class="fgc-best-g">${blocos || '<p class="hint">Nenhuma oferta com espaço suficiente.</p>'}</div></div>`;
+  }
+  function cpaBind() {
+    const f = $('#fgc-file'); if (f) f.addEventListener('change', e => e.target.files[0] && fgcLoad(e.target.files[0]));
+    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() }); Object.assign(cpa, { open: new Set(), pz: new Set(), ano: new Set(), excl: new Set() }); render(); });
+    const li = $('#cpa-lim'); if (li) li.addEventListener('change', e => { const v = parseFloat(e.target.value); if (v > 0) cpa.lim = v; render(); });
+    const M = $('#main');
+    M.querySelectorAll('[data-clim]').forEach(b => b.addEventListener('click', () => { cpa.lim = +b.dataset.clim; render(); }));
+    M.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => { cpa.excl.add(b.dataset.cx); render(); }));
+    M.querySelectorAll('[data-cxr]').forEach(b => b.addEventListener('click', () => { b.dataset.cxr === '*' ? cpa.excl.clear() : cpa.excl.delete(b.dataset.cxr); render(); }));
+    M.querySelectorAll('[data-cano]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.cano; if (v === 'x') cpa.ano.clear(); else cpa.ano.has(v) ? cpa.ano.delete(v) : cpa.ano.add(v); render(); }));
+    M.querySelectorAll('[data-cpz]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.cpz; if (v === 'x') cpa.pz.clear(); else { const i = +v; cpa.pz.has(i) ? cpa.pz.delete(i) : cpa.pz.add(i); } render(); }));
+    M.querySelectorAll('[data-ck]').forEach(tr => tr.addEventListener('click', () => { const k = tr.dataset.ck; cpa.open.has(k) ? cpa.open.delete(k) : cpa.open.add(k); render(); }));
+  }
   function fgcBind() {
     const f = $('#fgc-file'); if (!f) return;
     f.addEventListener('change', e => e.target.files[0] && fgcLoad(e.target.files[0]));
     const pb = $('#fgc-pdf'); if (pb) pb.addEventListener('click', () => fgcPDF(pb));
-    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() }); render(); });
+    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set() }); render(); });
     $('#main').querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { fgc.excl.add(b.dataset.fx); render(); }));
     $('#main').querySelectorAll('[data-fxr]').forEach(b => b.addEventListener('click', () => { b.dataset.fxr === '*' ? fgc.excl.clear() : fgc.excl.delete(b.dataset.fxr); render(); }));
     $('#main').querySelectorAll('[data-fano]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.fano; if (v === 'x') fgc.ano.clear(); else fgc.ano.has(v) ? fgc.ano.delete(v) : fgc.ano.add(v); render(); }));
@@ -1217,10 +1313,12 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     else if (st.view === 'credito') html += table('credito', rows.filter(r => r.c === 'CP' || r.c === 'LF'));
     else if (st.view === 'titulos') html += table('titulos', rows.filter(r => r.c === 'TP'));
     else if (st.view === 'fgc') html = fgcView();
+    else if (st.view === 'cpa') html = cpaView();
     else html += resumo(rows);
-    document.body.classList.toggle('vfgc', st.view === 'fgc');
+    document.body.classList.toggle('vfgc', st.view === 'fgc' || st.view === 'cpa');
     $('#main').innerHTML = html;
     if (st.view === 'fgc') fgcBind();
+    if (st.view === 'cpa') cpaBind();
     $('#main').querySelectorAll('th.s').forEach(th => th.addEventListener('click', () => {
       const v = th.dataset.view, k = th.dataset.k, s = st.sort[v] || { k: 'vd', d: 1 };
       st.sort[v] = { k, d: s.k === k ? -s.d : (k === 'rate' || k === 'gross' ? -1 : 1) }; render();
@@ -1232,7 +1330,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
   }
   function route() {
     const h = location.hash.replace('#', '');
-    st.view = ['destaques','emissao','credito','titulos','resumo','fgc'].includes(h) ? h : 'destaques';
+    st.view = ['destaques','emissao','credito','titulos','resumo','fgc','cpa'].includes(h) ? h : 'destaques';
     document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === st.view ? 'page' : 'false'));
     render();
   }
