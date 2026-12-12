@@ -95,3 +95,18 @@ Mande o texto como mensagem separada (digite na caixa e clique em enviar), por e
 > Taxas indicativas da XP, sujeitas a alteração conforme estoque e mercado. Antes de envio ao cliente faça uma rápida verificação nas taxas. Você pode usar o portal para enviar prints diretamente ao cliente.
 
 Use exatamente esse texto, trocando só a data. Use Shift+Enter para quebrar linha. Se algo falhar duas vezes, pare e entregue os PDFs na conversa com a Ana.
+
+## 6. Avisar o grupo Farol + Ultra (Equipe)
+
+Depois de publicar o portal e só com o sim da Ana naquele momento, envie este texto no grupo de WhatsApp **Farol + Ultra (Equipe)**, trocando só a data (digite na caixa, Shift+Enter para quebrar linha, e clique em enviar):
+
+> Mensagem gerada por IA
+>
+> Portal de Taxas atualizado · DD/MM/AAAA
+>
+> As taxas de renda fixa do dia já estão no portal, com filtros e a tela de Destaques (top 5 emissores por prazo, de 6 meses a 5 anos):
+> https://aateixeiraana.github.io/portal-taxas/
+>
+> Taxas indicativas da XP, sujeitas a alteração conforme estoque e mercado. Antes de enviar ao cliente, faça uma rápida verificação nas taxas.
+
+Confira o nome do grupo no topo da conversa antes de enviar e, depois, as últimas linhas como no passo 5. Este texto foi testado na conversa da Ana em 12/12/2026.
