@@ -107,6 +107,8 @@ Depois de publicar o portal e só com o sim da Ana naquele momento, envie este t
 > As taxas de renda fixa do dia já estão no portal, com filtros e a tela de Destaques (top 5 emissores por prazo, de 6 meses a 5 anos):
 > https://aateixeiraana.github.io/portal-taxas/
 >
+> Além de consultar as taxas, dá para analisar a carteira do cliente: exporte a Posição Consolidada no Hub e carregue o Excel no portal. Ele mostra o espaço no FGC em bancários e a concentração por emissor em crédito privado, com as melhores taxas do dia que cabem no limite. O arquivo é lido só no seu navegador, nada é enviado.
+>
 > Taxas indicativas da XP, sujeitas a alteração conforme estoque e mercado. Antes de enviar ao cliente, faça uma rápida verificação nas taxas.
 
-Confira o nome do grupo no topo da conversa antes de enviar e, depois, as últimas linhas como no passo 5. Este texto foi testado na conversa da Ana em 12/12/2026.
+Confira o nome do grupo no topo da conversa antes de enviar e, depois, as últimas linhas como no passo 5. Este texto foi testado na conversa da Ana em 12/12/2026 (versão com a análise de carteira).
