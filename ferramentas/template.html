@@ -1114,13 +1114,13 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       <div style="overflow-x:auto;padding:4px 16px 4px">`;
     let det = null;
     if (modo === 'ano') {
-      h += `<table class="tbl mini venc-t venc-ano"><thead><tr><th>Ano</th><th class="num">Financeiro</th><th class="num" title="Sobre o patrimônio total">% Carteira</th>${cols.map(i => `<th class="num">${VIX_LBL[i]}</th>`).join('')}</tr></thead><tbody>`;
+      h += `<table class="tbl mini venc-t venc-ano"><thead><tr><th>Ano</th><th class="num">Financeiro</th>${cols.map(i => `<th class="num">${VIX_LBL[i]}</th>`).join('')}<th class="num" title="Sobre o patrimônio total">% Carteira</th></tr></thead><tbody>`;
       anosV.forEach(a => {
         const ls = V.filter(x => x.venc.getFullYear() === a), v = soma(ls);
-        h += `<tr><td><b>${a}</b></td>${celula(ls, 'a' + a)}<td class="num pct2">${p1(v / patr)}</td>${cols.map(i => celula(ls.filter(x => x.ix === i), 'a' + a + '|' + i, VIX_TX[i])).join('')}</tr>`;
+        h += `<tr><td><b>${a}</b></td>${celula(ls, 'a' + a)}${cols.map(i => celula(ls.filter(x => x.ix === i), 'a' + a + '|' + i, VIX_TX[i])).join('')}<td class="num pct2">${p1(v / patr)}</td></tr>`;
         if (sel.startsWith('a' + a)) { const ix = sel.split('|')[1]; det = { n: cols.length + 3, l: ix ? ls.filter(x => x.ix === ix) : ls, t: `${a}${ix ? ' · ' + VIX_LBL[ix] : ''}` }; h += '<!--DET-->'; }
       });
-      h += `</tbody><tfoot><tr><td>TOTAL</td><td class="num">${money(soma(V))}</td><td class="num">${p1(soma(V) / patr)}</td>${cols.map(i => { const v = soma(V.filter(x => x.ix === i)); return `<td class="num">${v ? money(v) : '-'}</td>`; }).join('')}</tr></tfoot></table>`;
+      h += `</tbody><tfoot><tr><td>TOTAL</td><td class="num">${money(soma(V))}</td>${cols.map(i => { const v = soma(V.filter(x => x.ix === i)); return `<td class="num">${v ? money(v) : '-'}</td>`; }).join('')}<td class="num">${p1(soma(V) / patr)}</td></tr></tfoot></table>`;
     } else {
       h += `<table class="tbl mini venc-t"><thead><tr><th>Ano</th>${M.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Financeiro</th><th class="num" title="Sobre o patrimônio total">% Carteira</th></tr></thead><tbody>`;
       anosV.forEach(a => {
