@@ -1114,25 +1114,25 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       <div style="overflow-x:auto;padding:4px 16px 4px">`;
     let det = null;
     if (modo === 'ano') {
-      h += `<table class="tbl mini venc-t venc-ano"><thead><tr><th>Ano</th><th class="num">Financeiro</th><th class="num">%</th><th class="num" title="Sobre o patrimônio total">% Carteira</th>${cols.map(i => `<th class="num">${VIX_LBL[i]}</th>`).join('')}</tr></thead><tbody>`;
+      h += `<table class="tbl mini venc-t venc-ano"><thead><tr><th>Ano</th><th class="num">Financeiro</th><th class="num" title="Sobre o patrimônio total">% Carteira</th>${cols.map(i => `<th class="num">${VIX_LBL[i]}</th>`).join('')}</tr></thead><tbody>`;
       anosV.forEach(a => {
         const ls = V.filter(x => x.venc.getFullYear() === a), v = soma(ls);
-        h += `<tr><td><b>${a}</b></td>${celula(ls, 'a' + a)}<td class="num pct2">${p1(v / VT)}</td><td class="num">${p1(v / patr)}</td>${cols.map(i => celula(ls.filter(x => x.ix === i), 'a' + a + '|' + i, VIX_TX[i])).join('')}</tr>`;
-        if (sel.startsWith('a' + a)) { const ix = sel.split('|')[1]; det = { n: cols.length + 4, l: ix ? ls.filter(x => x.ix === ix) : ls, t: `${a}${ix ? ' · ' + VIX_LBL[ix] : ''}` }; h += '<!--DET-->'; }
+        h += `<tr><td><b>${a}</b></td>${celula(ls, 'a' + a)}<td class="num pct2">${p1(v / patr)}</td>${cols.map(i => celula(ls.filter(x => x.ix === i), 'a' + a + '|' + i, VIX_TX[i])).join('')}</tr>`;
+        if (sel.startsWith('a' + a)) { const ix = sel.split('|')[1]; det = { n: cols.length + 3, l: ix ? ls.filter(x => x.ix === ix) : ls, t: `${a}${ix ? ' · ' + VIX_LBL[ix] : ''}` }; h += '<!--DET-->'; }
       });
-      h += `</tbody><tfoot><tr><td>TOTAL</td><td class="num">${money(soma(V))}</td><td class="num">100%</td><td class="num">${p1(soma(V) / patr)}</td>${cols.map(i => { const v = soma(V.filter(x => x.ix === i)); return `<td class="num">${v ? money(v) : '-'}</td>`; }).join('')}</tr></tfoot></table>`;
+      h += `</tbody><tfoot><tr><td>TOTAL</td><td class="num">${money(soma(V))}</td><td class="num">${p1(soma(V) / patr)}</td>${cols.map(i => { const v = soma(V.filter(x => x.ix === i)); return `<td class="num">${v ? money(v) : '-'}</td>`; }).join('')}</tr></tfoot></table>`;
     } else {
-      h += `<table class="tbl mini venc-t"><thead><tr><th>Ano</th>${M.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Financeiro</th><th class="num">%</th></tr></thead><tbody>`;
+      h += `<table class="tbl mini venc-t"><thead><tr><th>Ano</th>${M.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Financeiro</th><th class="num" title="Sobre o patrimônio total">% Carteira</th></tr></thead><tbody>`;
       anosV.forEach(a => {
         const ls = V.filter(x => x.venc.getFullYear() === a), v = soma(ls);
-        h += `<tr><td><b>${a}</b></td>${M.map((_, m) => celula(ls.filter(x => x.venc.getMonth() === m), 'm' + a + '-' + m)).join('')}<td class="num vcel${sel === 'a' + a ? ' on' : ''}" data-vsel="a${a}"><b>${money(v)}</b></td><td class="num pct2">${p1(v / VT)}</td></tr>`;
+        h += `<tr><td><b>${a}</b></td>${M.map((_, m) => celula(ls.filter(x => x.venc.getMonth() === m), 'm' + a + '-' + m)).join('')}<td class="num vcel${sel === 'a' + a ? ' on' : ''}" data-vsel="a${a}"><b>${money(v)}</b></td><td class="num pct2">${p1(v / patr)}</td></tr>`;
         if (sel.startsWith('m' + a + '-') || sel === 'a' + a) { const m = sel.startsWith('m') ? +sel.split('-')[1] : null; det = { n: 15, l: m == null ? ls : ls.filter(x => x.venc.getMonth() === m), t: m == null ? String(a) : M[m] + '/' + a }; h += '<!--DET-->'; }
       });
-      h += `</tbody><tfoot><tr><td>TOTAL</td>${M.map((_, m) => { const l = V.filter(x => x.venc.getMonth() === m); return `<td class="num">${l.length ? money(soma(l)) : '-'}</td>`; }).join('')}<td class="num">${money(soma(V))}</td><td class="num">100%</td></tr></tfoot></table>`;
+      h += `</tbody><tfoot><tr><td>TOTAL</td>${M.map((_, m) => { const l = V.filter(x => x.venc.getMonth() === m); return `<td class="num">${l.length ? money(soma(l)) : '-'}</td>`; }).join('')}<td class="num">${money(soma(V))}</td><td class="num">${p1(soma(V) / patr)}</td></tr></tfoot></table>`;
     }
     if (det) h = h.replace('<!--DET-->', `<tr class="vdet"><td colspan="${det.n}"><div><span><b>Vencimentos em ${det.t}</b> · ${det.l.length} produto${det.l.length > 1 ? 's' : ''} · ${money(soma(det.l))}</span><button type="button" class="xmini" data-vsel="" title="Fechar">×</button></div>
       <table class="tbl mini"><thead><tr><th>Produto</th><th>Indexador</th><th>Vencimento</th><th class="num">Posição</th><th class="num">% Carteira</th></tr></thead><tbody>${det.l.slice().sort((x, y) => x.venc - y.venc).map(x => `<tr><td>${esc(x.nome)}</td><td style="color:${VIX_TX[x.ix]}">${VIX_LBL[x.ix]}</td><td>${x.venc.toLocaleDateString('pt-BR')}</td><td class="num">${money(x.v)}</td><td class="num">${p1(x.v / patr)}</td></tr>`).join('')}</tbody></table></td></tr>`).replace(/<!--DET-->/g, '');
-    h += `</div><div class="venc-leg"><span><i style="background:#eaf6ee"></i>Clique no valor para ver os produtos</span><span><i style="background:#eef1f7"></i>% = participação no total que vence</span><span><i style="background:#f4eef9"></i>% Carteira = sobre o patrimônio total</span></div>
+    h += `</div><div class="venc-leg"><span><i style="background:#eaf6ee"></i>Clique no valor para ver os produtos</span><span><i style="background:#eef1f7"></i>% Carteira = sobre o patrimônio total</span></div>
       <p class="hint" style="padding:0 16px 12px">${fgc.vix.size ? 'Mostrando só ' + [...fgc.vix].map(i => VIX_LBL[i]).join(', ') + '. ' : ''}Indexador pela seção da Posição Consolidada (Prefixada, Pós-Fixada, Inflação) e pela taxa ou nome do ativo. ${['Renda Fixa', 'Tesouro Direto'].map(sc => { const v = soma(fgc.vencs.filter(x => x.sec === sc)); return v ? sc + ': ' + money(v) : ''; }).filter(Boolean).join(' · ')}. O restante do patrimônio está em COE, ações, fundos, FIIs e saldo.</p></div>`;
     return h;
   }
@@ -1219,9 +1219,9 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
         </tbody><tfoot><tr><td>TOTAL</td><td colspan="12"></td><td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td></tr></tfoot></table>`);
       const pres = VIX.filter(i => fgc.vencs.some(y => y.ix === i));
       pg('Vencimentos por indexador', `Renda fixa e Tesouro Direto · % sobre o patrimônio total de ${money(base)}`, `
-        <table class="rp-t venc"><thead><tr><th>Indexador</th>${anosV.map(a => `<th class="n">${a}</th>`).join('')}<th class="n">Total</th><th class="n">% patrimônio</th><th class="n">% vencimentos</th></tr></thead><tbody>
-        ${pres.map(i => { const l = fgc.vencs.filter(y => y.ix === i), v = l.reduce((s, y) => s + y.v, 0); return `<tr><td><i class="vix-dot" style="background:${VIX_COR[i]}"></i><b>${i}</b></td>${anosV.map(a => { const q = l.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0); return `<td class="n${q ? '' : ' vz'}">${q ? k(q) : '-'}</td>`; }).join('')}<td class="n"><b>${money(v)}</b></td><td class="n">${pct1(v / base)}</td><td class="n">${pct1(v / vt)}</td></tr>`; }).join('')}
-        </tbody><tfoot><tr><td>TOTAL</td>${anosV.map(a => `<td class="n">${k(fgc.vencs.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0))}</td>`).join('')}<td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td><td class="n">100,0%</td></tr></tfoot></table>
+        <table class="rp-t venc"><thead><tr><th>Indexador</th>${anosV.map(a => `<th class="n">${a}</th>`).join('')}<th class="n">Total</th><th class="n">% Carteira</th></tr></thead><tbody>
+        ${pres.map(i => { const l = fgc.vencs.filter(y => y.ix === i), v = l.reduce((s, y) => s + y.v, 0); return `<tr><td><i class="vix-dot" style="background:${VIX_COR[i]}"></i><b>${i}</b></td>${anosV.map(a => { const q = l.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0); return `<td class="n${q ? '' : ' vz'}">${q ? k(q) : '-'}</td>`; }).join('')}<td class="n"><b>${money(v)}</b></td><td class="n">${pct1(v / base)}</td></tr>`; }).join('')}
+        </tbody><tfoot><tr><td>TOTAL</td>${anosV.map(a => `<td class="n">${k(fgc.vencs.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0))}</td>`).join('')}<td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td></tr></tfoot></table>
         <p class="rp-mut">Indexador identificado pela seção da Posição Consolidada (Prefixada, Pós-Fixada, Inflação) e pela taxa ou nome do ativo.</p>`);
     }
     // 5. oportunidades
