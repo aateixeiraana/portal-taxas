@@ -181,6 +181,8 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 .foot .sig span { display: block; font-family: var(--body); font-weight: 400; color: var(--gray); font-size: 13px; }
 @media (prefers-reduced-motion: no-preference) { .chip, .seg button, th.s { transition: background .15s, color .15s; } }
 /* Relatório FGC para o cliente (PDF): páginas A4 paisagem renderizadas fora da tela */
+.vix-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.venc-t tr.vz td { opacity: .45; }
 #fgc-rp { position: fixed; left: -99999px; top: 0; }
 .rp-pg { width: 1123px; height: 794px; background: #fff; color: var(--navy); font-family: var(--body); display: flex; flex-direction: column; overflow: hidden; }
 .rp-pg header { background: var(--title); color: #fff; padding: 20px 36px 16px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 4px solid var(--accent); }
@@ -217,7 +219,9 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 .rp-st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-family: var(--display); font-weight: 600; letter-spacing: .03em; border: 1px solid; white-space: nowrap; }
 .rp-st.ok { color: #2F6B4F; border-color: #2F6B4F; } .rp-st.at { color: #9A6A12; border-color: #C08A1A; background: #FBF6E4; } .rp-st.ex { color: #9B2F2F; border-color: #9B2F2F; background: #FBEDEC; }
 .rp-col { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; height: 180px; padding-top: 6px; }
-.rp-col > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; } .rp-col i { width: 46px; background: var(--hdr); border-radius: 3px 3px 0 0; } .rp-col b { font-family: var(--display); font-size: 12.5px; } .rp-col span { font-family: var(--display); font-weight: 700; } .rp-col small { color: var(--gray); }
+.rp-col > div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; } .rp-col i.stk { display: flex; flex-direction: column; overflow: hidden; } .rp-col i.stk u { display: block; width: 100%; text-decoration: none; }
+.rp-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; margin-top: 8px; } .rp-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.rp-col i { width: 46px; background: var(--hdr); border-radius: 3px 3px 0 0; } .rp-col b { font-family: var(--display); font-size: 12.5px; } .rp-col span { font-family: var(--display); font-weight: 700; } .rp-col small { color: var(--gray); }
 .rp-det .rp-t td:first-child { max-width: 260px; }
 .rp-t .tag { margin-left: 4px; }
 </style>
@@ -912,7 +916,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
 
   // ---------- Análise FGC (bancários) ----------
   const FGC_LIM = 250000, FGC_TIPOS = /^(CDB|LCA|LCI|LC|RDB|LH)\b/;
-  const fgc = { file: '', conta: '', data: '', pos: [], cp: [], cdi: 13.50, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false };
+  const fgc = { file: '', conta: '', data: '', pos: [], cp: [], cdi: 13.50, ipca: 4.50, open: new Set(), erro: '', pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false, vix: new Set() };
   const STOP = new Set(['BANCO','BANK','S.A.','S.A','SA','S/A','S/','LTDA','FINANCEIRA','FINANCIAMENTOS','FINANCIADOR','CONSIGNADO','SCFI','CFI','SCD','SOCIEDADE','DE','DO','DA','CREDITO','CRÉDITO','(BRASIL)','BRASIL','-','GRUPO','INVESTIMENTO','MULTIPLO','MÚLTIPLO','CAPITAL']);
   const ALIAS = { 'CAIXA': 'CAIXA', 'CEF': 'CAIXA' };
   const fgcKey = nome => { const s = semAcento(nome.replace(/ - [A-Z]{3}\/\d{4}.*$/, '').replace(FGC_TIPOS, '')).replace(/[.,]/g, m => m === '.' ? '.' : ' ');
@@ -959,20 +963,35 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     return { pos: out, cp, conta };
   }
   // Todos os vencimentos de Renda Fixa, Tesouro Direto e COE, e o patrimônio total
+  // indexador de um vencimento: pela subseção da Posição Consolidada (Prefixada, Pós-Fixada, Inflação), pela taxa e pelo nome do ativo
+  const VIX = ['PRÉ', 'CDI', 'IPCA', 'IGP-M', 'Selic', 'Dólar', 'COE', 'Outros'];
+  const VIX_COR = { 'PRÉ': '#1C283F', CDI: '#3B4D66', IPCA: '#9A6A12', 'IGP-M': '#BEAE8B', Selic: '#8A9BB4', 'Dólar': '#2F6B4F', COE: '#5E7290', Outros: '#C9CFD8' };
+  function ixVenc(sec, sub, nome, taxa) {
+    const t = semAcento(`${sub} ${nome} ${taxa}`.toUpperCase());
+    if (/DOLAR|USD|US\$|CAMBIAL|PTAX/.test(t)) return 'Dólar';
+    if (/IGP/.test(t)) return 'IGP-M';
+    if (sec === 'COE') return 'COE';
+    if (/IPC|INFLA|NTN-B|TESOURO RENDA|EDUCA/.test(t)) return 'IPCA';
+    if (/SELIC|LFT/.test(t)) return 'Selic';
+    if (/CDI|POS-FIX|POS FIX|\bDI\b/.test(t)) return 'CDI';
+    if (/PRE|LTN|NTN-F/.test(t)) return 'PRÉ';
+    return 'Outros';
+  }
   function lerVencimentos(rows) {
-    const out = []; let map = null, sec = '', patr = 0, pegaPatr = false;
+    const out = []; let map = null, sec = '', sub = '', patr = 0, pegaPatr = false;
     rows.forEach(r => {
       const c = r.map(x => x == null ? '' : String(x).trim());
       if (pegaPatr) { const v = c.map(brNum).find(v => v > 0); if (v) patr = v; pegaPatr = false; }
       if (c.some(x => /patrim[oô]nio/i.test(x))) { pegaPatr = true; return; }
       const f = c.find(x => x) || '';
-      if (/^[\d,.]+%\|/.test(f)) { const nome = f.split('|')[1]; if (c.slice(1).some(x => /^R\$/.test(x))) { sec = nome; map = null; return; } }
+      if (/^[\d,.]+%\|/.test(f)) { const nome = f.split('|')[1]; if (c.slice(1).some(x => /^R\$/.test(x))) { sec = nome; sub = ''; map = null; return; } }
       const iV = c.indexOf('Vencimento'), iP = c.indexOf('Posição');
-      if (iV >= 0 && iP >= 0) { map = { v: iV, p: iP }; return; }
+      if (iV >= 0 && iP >= 0) { map = { v: iV, p: iP, t: c.indexOf('Taxa') }; sub = f.includes('|') ? f.split('|')[1] : ''; return; }
       if (!map || !/Renda Fixa|Tesouro|COE/i.test(sec)) return;
       const nome = c[0] || f; const d = brData(c[map.v]), v = brNum(c[map.p]);
       if (!d || !(v > 0) || /\|/.test(nome)) return;
-      out.push({ nome, sec: /COE/i.test(sec) ? 'COE' : /Tesouro/i.test(sec) ? 'Tesouro Direto' : 'Renda Fixa', venc: d, v });
+      const sc = /COE/i.test(sec) ? 'COE' : /Tesouro/i.test(sec) ? 'Tesouro Direto' : 'Renda Fixa';
+      out.push({ nome, sec: sc, venc: d, v, ix: ixVenc(sc, sub, nome, map.t >= 0 ? c[map.t] : '') });
     });
     return { vencs: out, patr };
   }
@@ -1074,17 +1093,24 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     if (!fgc.vencs.length) return '';
     const M = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
     const tot = fgc.patr || fgc.vencs.reduce((s, x) => s + x.v, 0);
-    const anosV = [...new Set(fgc.vencs.map(x => x.venc.getFullYear()))].sort();
-    const cel = (lst, cls = '') => lst.length ? `<td class="num${cls}" title="${esc(lst.map(x => x.nome + ': ' + money(x.v)).join('\n'))}">${money(lst.reduce((s, x) => s + x.v, 0))}</td>` : '<td class="num vz">-</td>';
+    const presentes = VIX.filter(i => fgc.vencs.some(x => x.ix === i));
+    const V = fgc.vix.size ? fgc.vencs.filter(x => fgc.vix.has(x.ix)) : fgc.vencs;
+    const anosV = [...new Set(V.map(x => x.venc.getFullYear()))].sort(), anosT = [...new Set(fgc.vencs.map(x => x.venc.getFullYear()))].sort();
+    const soma = l => l.reduce((s, x) => s + x.v, 0), pc = v => (v / tot * 100).toFixed(1).replace('.', ',') + '%';
+    const cel = (lst, cls = '') => lst.length ? `<td class="num${cls}" title="${esc(lst.map(x => x.nome + ' (' + x.ix + '): ' + money(x.v)).join('\n'))}">${money(lst.reduce((s, x) => s + x.v, 0))}</td>` : '<td class="num vz">-</td>';
     let h = `<div class="fgc-best fgc-venc"><div class="block-h"><h2>Renda Fixa com vencimentos provisionados</h2><span>Renda fixa (bancários, crédito privado, títulos públicos), Tesouro Direto e COE · posição bruta de hoje · % sobre o patrimônio total de ${money(tot)}</span></div>
-      <div style="overflow-x:auto;padding:12px 16px 4px"><table class="tbl mini venc-t"><thead><tr><th>Ano</th>${M.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Financeiro</th><th class="num">%</th></tr></thead><tbody>`;
+      <div class="fgc-pz"><span>Indexador:</span><button type="button" class="chip" data-vix="x" aria-pressed="${!fgc.vix.size}">Todos</button>${presentes.map(i => `<button type="button" class="chip" data-vix="${i}" aria-pressed="${fgc.vix.has(i)}"><i class="vix-dot" style="background:${VIX_COR[i]}"></i>${i}</button>`).join('')}</div>
+      <div style="overflow-x:auto;padding:4px 16px 4px"><table class="tbl mini venc-t"><thead><tr><th>Ano</th>${M.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Financeiro</th><th class="num">%</th></tr></thead><tbody>`;
     anosV.forEach(a => {
-      const ls = fgc.vencs.filter(x => x.venc.getFullYear() === a), v = ls.reduce((s, x) => s + x.v, 0);
+      const ls = V.filter(x => x.venc.getFullYear() === a), v = ls.reduce((s, x) => s + x.v, 0);
       h += `<tr><td><b>${a}</b></td>${M.map((_, m) => cel(ls.filter(x => x.venc.getMonth() === m))).join('')}<td class="num"><b>${money(v)}</b></td><td class="num pct">${(v / tot * 100).toFixed(1).replace('.', ',')}%</td></tr>`;
     });
-    const all = fgc.vencs, vt = all.reduce((s, x) => s + x.v, 0);
+    const all = V, vt = all.reduce((s, x) => s + x.v, 0);
     h += `</tbody><tfoot><tr><td>TOTAL</td>${M.map((_, m) => { const l = all.filter(x => x.venc.getMonth() === m); return `<td class="num">${l.length ? money(l.reduce((s, x) => s + x.v, 0)) : '-'}</td>`; }).join('')}<td class="num">${money(vt)}</td><td class="num">${(vt / tot * 100).toFixed(1).replace('.', ',')}%</td></tr></tfoot></table></div>
-      <p class="hint" style="padding:0 16px 12px">Passe o mouse sobre um valor para ver os ativos. ${[...new Set(all.map(x => x.sec))].map(sc => sc + ': ' + money(all.filter(x => x.sec === sc).reduce((s, x) => s + x.v, 0))).join(' · ')}. O restante do patrimônio está em ações, fundos, FIIs e saldo.</p></div>`;
+      <h4 style="margin:10px 16px 4px">Por indexador</h4><div style="overflow-x:auto;padding:0 16px 4px"><table class="tbl mini venc-t"><thead><tr><th>Indexador</th>${anosT.map(a => `<th class="num">${a}</th>`).join('')}<th class="num">Financeiro</th><th class="num">% do patrimônio</th><th class="num">% dos vencimentos</th></tr></thead><tbody>
+      ${presentes.map(i => { const l = fgc.vencs.filter(x => x.ix === i), v = soma(l); return `<tr${fgc.vix.size && !fgc.vix.has(i) ? ' class="vz"' : ''}><td><i class="vix-dot" style="background:${VIX_COR[i]}"></i><b>${i}</b></td>${anosT.map(a => { const q = l.filter(x => x.venc.getFullYear() === a); return q.length ? `<td class="num" title="${esc(q.map(x => x.nome + ': ' + money(x.v)).join('\n'))}">${money(soma(q))}</td>` : '<td class="num vz">-</td>'; }).join('')}<td class="num"><b>${money(v)}</b></td><td class="num pct">${pc(v)}</td><td class="num">${(v / soma(fgc.vencs) * 100).toFixed(1).replace('.', ',')}%</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="hint" style="padding:0 16px 12px">${fgc.vix.size ? 'Mostrando só ' + [...fgc.vix].join(', ') + ' na tabela por mês. ' : ''}Passe o mouse sobre um valor para ver os ativos. Indexador identificado pela seção da Posição Consolidada (Prefixada, Pós-Fixada, Inflação) e pela taxa ou nome do ativo. ${[...new Set(all.map(x => x.sec))].map(sc => sc + ': ' + money(all.filter(x => x.sec === sc).reduce((s, x) => s + x.v, 0))).join(' · ')}. O restante do patrimônio está em ações, fundos, FIIs e saldo.</p></div>`;
     return h;
   }
   async function fgcLoad(file) {
@@ -1163,10 +1189,17 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
       const mx = Math.max(...porAno.map(x => x.v)), vt = porAno.reduce((s, x) => s + x.v, 0);
       const k = v => v >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mi' : Math.round(v / 1e3) + ' mil';
       pg('Vencimentos provisionados', `Renda fixa, Tesouro Direto e COE · % sobre o patrimônio total de ${money(base)}`, `
-        <div class="rp-card"><div class="rp-col">${porAno.map(x => `<div><b>${k(x.v)}</b><i style="height:${Math.max(3, x.v / mx * 120)}px"></i><span>${x.a}</span><small>${pct1(x.v / base)}</small></div>`).join('')}</div></div>
+        <div class="rp-card"><div class="rp-col">${porAno.map(x => `<div><b>${k(x.v)}</b><i class="stk" style="height:${Math.max(3, x.v / mx * 120)}px">${VIX.filter(i => fgc.vencs.some(y => y.ix === i)).reverse().map(i => { const vi = fgc.vencs.filter(y => y.ix === i && y.venc.getFullYear() === x.a).reduce((s, y) => s + y.v, 0); return vi ? `<u style="height:${vi / x.v * 100}%;background:${VIX_COR[i]}"></u>` : ''; }).join('')}</i><span>${x.a}</span><small>${pct1(x.v / base)}</small></div>`).join('')}</div>
+        <div class="rp-leg">${VIX.filter(i => fgc.vencs.some(y => y.ix === i)).map(i => { const v = fgc.vencs.filter(y => y.ix === i).reduce((s, y) => s + y.v, 0); return `<span><i style="background:${VIX_COR[i]}"></i>${i} <b>${money(v)}</b> (${pct1(v / base)})</span>`; }).join('')}</div></div>
         <table class="rp-t sm venc"><thead><tr><th>Ano</th>${M.map(m => `<th class="n">${m}</th>`).join('')}<th class="n">Total</th><th class="n">%</th></tr></thead><tbody>
         ${anosV.map(a => { const ls = fgc.vencs.filter(x => x.venc.getFullYear() === a); return `<tr><td><b>${a}</b></td>${M.map((_, m) => { const v = ls.filter(x => x.venc.getMonth() === m).reduce((s, x) => s + x.v, 0); return `<td class="n${v ? '' : ' vz'}">${v ? k(v) : '-'}</td>`; }).join('')}<td class="n"><b>${money(ls.reduce((s, x) => s + x.v, 0))}</b></td><td class="n">${pct1(ls.reduce((s, x) => s + x.v, 0) / base)}</td></tr>`; }).join('')}
         </tbody><tfoot><tr><td>TOTAL</td><td colspan="12"></td><td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td></tr></tfoot></table>`);
+      const pres = VIX.filter(i => fgc.vencs.some(y => y.ix === i));
+      pg('Vencimentos por indexador', `Renda fixa, Tesouro Direto e COE · % sobre o patrimônio total de ${money(base)}`, `
+        <table class="rp-t venc"><thead><tr><th>Indexador</th>${anosV.map(a => `<th class="n">${a}</th>`).join('')}<th class="n">Total</th><th class="n">% patrimônio</th><th class="n">% vencimentos</th></tr></thead><tbody>
+        ${pres.map(i => { const l = fgc.vencs.filter(y => y.ix === i), v = l.reduce((s, y) => s + y.v, 0); return `<tr><td><i class="vix-dot" style="background:${VIX_COR[i]}"></i><b>${i}</b></td>${anosV.map(a => { const q = l.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0); return `<td class="n${q ? '' : ' vz'}">${q ? k(q) : '-'}</td>`; }).join('')}<td class="n"><b>${money(v)}</b></td><td class="n">${pct1(v / base)}</td><td class="n">${pct1(v / vt)}</td></tr>`; }).join('')}
+        </tbody><tfoot><tr><td>TOTAL</td>${anosV.map(a => `<td class="n">${k(fgc.vencs.filter(y => y.venc.getFullYear() === a).reduce((s, y) => s + y.v, 0))}</td>`).join('')}<td class="n">${money(vt)}</td><td class="n">${pct1(vt / base)}</td><td class="n">100,0%</td></tr></tfoot></table>
+        <p class="rp-mut">Indexador identificado pela seção da Posição Consolidada (Prefixada, Pós-Fixada, Inflação) e pela taxa ou nome do ativo. COE aparece separado, exceto quando atrelado a dólar.</p>`);
     }
     // 5. oportunidades
     const mel = fgcMelhoresDados(G).filter(b => b.top.length);
@@ -1278,7 +1311,7 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
   }
   function cpaBind() {
     const f = $('#fgc-file'); if (f) f.addEventListener('change', e => e.target.files[0] && fgcLoad(e.target.files[0]));
-    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false }); Object.assign(cpa, { open: new Set(), pz: new Set(), ano: new Set(), excl: new Set() }); render(); });
+    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false, vix: new Set() }); Object.assign(cpa, { open: new Set(), pz: new Set(), ano: new Set(), excl: new Set() }); render(); });
     const li = $('#cpa-lim'); if (li) li.addEventListener('change', e => { const v = parseFloat(e.target.value); if (v > 0) cpa.lim = v; render(); });
     const M = $('#main');
     M.querySelectorAll('[data-clim]').forEach(b => b.addEventListener('click', () => { cpa.lim = +b.dataset.clim; render(); }));
@@ -1292,9 +1325,10 @@ table.rc tr:hover .xmini, .xmini:focus-visible { opacity: 1; }
     const f = $('#fgc-file'); if (!f) return;
     f.addEventListener('change', e => e.target.files[0] && fgcLoad(e.target.files[0]));
     const pb = $('#fgc-pdf'); if (pb) pb.addEventListener('click', () => fgcPDF(pb));
-    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false }); render(); });
+    const c = $('#fgc-clear'); if (c) c.addEventListener('click', () => { Object.assign(fgc, { file: '', conta: '', pos: [], cp: [], erro: '', open: new Set(), pz: new Set(), ano: new Set(), vencs: [], patr: 0, excl: new Set(), isento: false, vix: new Set() }); render(); });
     $('#main').querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { fgc.excl.add(b.dataset.fx); render(); }));
     $('#main').querySelectorAll('[data-fxr]').forEach(b => b.addEventListener('click', () => { b.dataset.fxr === '*' ? fgc.excl.clear() : fgc.excl.delete(b.dataset.fxr); render(); }));
+    $('#main').querySelectorAll('[data-vix]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.vix; if (v === 'x') fgc.vix.clear(); else fgc.vix.has(v) ? fgc.vix.delete(v) : fgc.vix.add(v); render(); }));
     $('#main').querySelectorAll('[data-fis]').forEach(b => b.addEventListener('click', () => { fgc.isento = b.dataset.fis === '1'; render(); }));
     $('#main').querySelectorAll('[data-fano]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.fano; if (v === 'x') fgc.ano.clear(); else fgc.ano.has(v) ? fgc.ano.delete(v) : fgc.ano.add(v); render(); }));
     $('#main').querySelectorAll('[data-fpz]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.fpz; if (v === 'x') fgc.pz.clear(); else { const i = +v; fgc.pz.has(i) ? fgc.pz.delete(i) : fgc.pz.add(i); } render(); }));
