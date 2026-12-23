@@ -96,19 +96,23 @@ Mande o texto como mensagem separada (digite na caixa e clique em enviar), por e
 
 Use exatamente esse texto, trocando só a data. Use Shift+Enter para quebrar linha. Se algo falhar duas vezes, pare e entregue os PDFs na conversa com a Ana.
 
-## 6. Avisar o grupo Farol + Ultra (Equipe)
+## 6. Avisar no WhatsApp
 
-Depois de publicar o portal e só com o sim da Ana naquele momento, envie este texto no grupo de WhatsApp **Farol + Ultra (Equipe)**, trocando só a data (digite na caixa, Shift+Enter para quebrar linha, e clique em enviar):
+Depois de publicar o portal e só com o sim da Ana naquele momento, envie o aviso nos grupos **Farol + Ultra (Equipe)** e **HEADs - RJ** e nas conversas individuais que a Ana combinou (lista nas notas da tarefa). Digite na caixa, use Shift+Enter para quebrar linha e clique em enviar. Troque só a data:
 
 > Mensagem gerada por IA
 >
 > Portal de Taxas atualizado · DD/MM/AAAA
 >
-> As taxas de renda fixa do dia já estão no portal, com filtros e a tela de Destaques (top 5 emissores por prazo, de 6 meses a 5 anos):
 > https://aateixeiraana.github.io/portal-taxas/
 >
-> Além de consultar as taxas, dá para analisar a carteira do cliente: exporte a Posição Consolidada no Hub e carregue o Excel no portal. Ele mostra o espaço no FGC em bancários e a concentração por emissor em crédito privado, com as melhores taxas do dia que cabem no limite. O arquivo é lido só no seu navegador, nada é enviado.
+> Lembrando: Taxa 1 é a mínima, Taxa 2 é a média e Taxa 3 é a máxima.
 >
 > Taxas indicativas da XP, sujeitas a alteração conforme estoque e mercado. Antes de enviar ao cliente, faça uma rápida verificação nas taxas.
 
-Confira o nome do grupo no topo da conversa antes de enviar e, depois, as últimas linhas como no passo 5. Este texto foi testado na conversa da Ana em 12/12/2026 (versão com a análise de carteira).
+- Se faltar alguma categoria, acrescente depois do título: "Ainda faltam as taxas de <categoria>, que entram numa nova atualização assim que o Hub liberar."
+- Na rodada seguinte que completar o dia, use o título "Portal de Taxas atualizado · DD/MM/AAAA (versão completa)" e tire a linha do que faltava.
+- O aviso não explica para que serve o portal (pedido da Ana em 22/12/2026: todos já conhecem).
+- Confira o nome do grupo ou contato no topo da conversa antes de enviar e, depois, a última mensagem enviada. Se a busca mostrar mais de uma conversa que sirva, pergunte à Ana.
+
+Taxa 1, 2 e 3: a Taxa 1 usa a "Taxa Mín." do Hub, a Taxa 3 usa a "Taxa Máx." e a Taxa 2 é a média das duas. Os PDFs e o portal mostram só "TAXA"; o nível está no nome do arquivo (`_taxa_1`, `_taxa_2`, `_taxa_3`) e no seletor do portal.
